@@ -1,0 +1,41 @@
+# Vercel deployment
+
+The Vercel project uses the repository root and `vercel.json`: install with pnpm, build `@repro/web`, deploy `apps/web/.next`. The root `.env` and `.local` directory are excluded by both Git and `.vercelignore`. Never upload the Hedera private key, ENS signer key, or local PostgreSQL socket URL to the frontend deployment.
+
+## Required public production environment variables
+
+Set these on the Vercel project for Production (and Preview if desired):
+
+```text
+ENS_CHAIN_ID=11155111
+ENS_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
+ENS_ROOT_NAME=repro.eth
+ENS_AGENT_NAME=agent.repro.eth
+ENS_VERIFIER_NAME=verifier.repro.eth
+ENS_COMPUTE_NAME=compute.repro.eth
+HEDERA_AGENT_ACCOUNT_ID=0.0.11764517
+HEDERA_HCS_TOPIC_ID=0.0.11765207
+HEDERA_HCS_CREATE_TX_ID=0.0.11764517-1796574225-178989752
+HEDERA_MIRROR_NODE_URL=https://testnet.mirrornode.hedera.com
+```
+
+Optional operator-only E2B rerun requires `E2B_API_KEY` and a long random `OPERATOR_AUTH_SECRET` set as sensitive Production variables. They are server-only. Do not expose them with `NEXT_PUBLIC_`. No `DATABASE_URL` is needed for the current read-only/fixture deployment. A hosted PostgreSQL URL is required before any paid job or durable public receipt is enabled; never use the stopped local socket URL in Vercel.
+
+## CLI commands
+
+From the repository root, with Vercel CLI authenticated:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm dlx vercel link --yes --project repro
+pnpm dlx vercel env add ENS_RPC_URL production
+# Repeat `vercel env add NAME production` for every public variable above.
+pnpm dlx vercel deploy --prod --yes
+```
+
+The CLI prompts for values, avoiding shell history for secrets. Use `vercel env add E2B_API_KEY production --sensitive` and `vercel env add OPERATOR_AUTH_SECRET production --sensitive` only when operator rerun is desired. After changing any production environment variable, redeploy.
+
+Once deployed at `https://<actual-domain>`, the public routes are `/`, `/verify`, `/receipts/verify`, `/agents`, `/network`, and `/docs`. Machine-readable live reads are `GET /api/agents/agent.repro.eth`, `GET /api/agents/verifier.repro.eth`, `GET /api/agents/compute.repro.eth`, and `GET /api/chain`. `POST /api/sandbox/smoke` is operator-only and not a public ENS service endpoint. Do not publish `agent-endpoint[mcp]` or verifier procurement records until those services are actually deployed and identity validated.
+
+Verify from a clean browser and `curl` before reporting a live URL. The current fixture receipt page is browser-session local; the downloadable JSON can be verified independently at `/receipts/verify`.

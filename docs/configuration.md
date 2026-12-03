@@ -1,0 +1,38 @@
+# Local configuration
+
+The local configuration file is `/Users/eminkaragoz/Desktop/projects/REPRO/.env`. It was created with mode `0600`. The tracked `.env.example` contains only public values and blank placeholders. The root `.env` is loaded by the API and Next.js app; only `NEXT_PUBLIC_API_URL` is intended for browser exposure. Never place a private key in any `NEXT_PUBLIC_` variable. `pnpm check:prerequisites` prints only presence flags and public ENS/facilitator checks.
+
+## Fill now for the next live steps
+
+| Variable | Required for | Expected value |
+|---|---|---|
+| `HEDERA_AGENT_ACCOUNT_ID` | Hedera account verification, HCS topic creation, payments | Actual numeric testnet ID, e.g. `0.0.x` (not supplied in chat) |
+| `HEDERA_AGENT_PRIVATE_KEY` | Hedera signing | Your existing HEX key; do not paste in chat |
+| `HEDERA_AGENT_KEY_TYPE` | Correct key parsing | `ECDSA` or `ED25519`, matching the account key |
+| `E2B_API_KEY` | Remote sandbox smoke and execution | Your E2B secret key |
+| `DATABASE_URL` | Durable paid-job state and reconciled ledger | PostgreSQL connection string with least-privilege app credentials |
+
+The private-key type is essential: HEX encoding alone does not identify ECDSA versus Ed25519. The HCS topic creation script refuses to send a transaction if its derived public key does not match the on-chain account key. No transaction script has run yet.
+
+## Fill when enabling the corresponding feature
+
+| Variable | Requirement |
+|---|---|
+| `ENS_SIGNER_PRIVATE_KEY` | Required only if REPRO will publish/update ENS endpoint records. Use a delegated Sepolia EVM key authorized for these resolver records. Existing `agent-context` records alone do not provide an endpoint. |
+| `RECEIPT_SIGNING_PRIVATE_KEY` | Required for durable trusted receipts. Persistent signer key format and storage integration are still being implemented; leave blank until specified. |
+| `HEDERA_VERIFIER_ACCOUNT_ID`, `HEDERA_VERIFIER_PRIVATE_KEY`, `HEDERA_VERIFIER_KEY_TYPE`, `VERIFIER_SIGNING_PRIVATE_KEY` | Required only for a separately deployed REPRO-operated verifier. An independent external provider needs its own verified identity and payment endpoint instead. |
+| `OPERATOR_AUTH_SECRET` | Required before operator policy and treasury routes are exposed. |
+| `E2B_TEMPLATE_ID` | Required if a custom reviewed runtime template is selected for public code. The default template is only used for the owned-fixture smoke. |
+| `LLM_API_KEY` | Required when a structured AI planner is enabled. |
+| `ARTIFACT_BUCKET` | Required for private durable artifacts. |
+| `BLOXCHAIN_CHAIN_ID`, `BLOXCHAIN_RPC_URL`, `BLOXCHAIN_ACCOUNT_ADDRESS`, `BLOXCHAIN_OPERATOR_PRIVATE_KEY`, `BLOXCHAIN_AGENT_PRIVATE_KEY` | Required only after the governed reserve is implemented and `BLOXCHAIN_ENABLED=true`. This reserve is separate from Hedera. |
+
+`HEDERA_HCS_TOPIC_ID` is intentionally blank until a real topic is created and confirmed. The creation script prints the actual topic and transaction IDs for recording. Do not fill it with a sample value.
+
+## Already populated public values
+
+`APP_MODE=fixture` keeps paid and public-code paths disabled. Local URLs/ports are `3000` and `4100`. The configured Hedera network is `testnet`, its mirror-node base URL is `https://testnet.mirrornode.hedera.com`, and the x402 v2 testnet facilitator is `https://api.testnet.blocky402.com`, with `hedera:testnet`, `exact`, and native HBAR asset ID `0.0.0`. The facilitator fee payer must be fetched from `/supported` at runtime. ENS is configured for Sepolia chain `11155111`, RPC `https://ethereum-sepolia-rpc.publicnode.com`, root `repro.eth`, and the `agent`, `verifier`, and `compute` subnames. The `~0.01 ETH` balance reported by the operator is not stored as a configuration or accounting fact.
+
+## Release flags and commands
+
+The application server currently refuses `APP_MODE=testnet`; filling `.env` does not expose payments prematurely. `pnpm check:prerequisites` is read-only. `pnpm smoke:e2b` creates a time-limited E2B sandbox and tests a fixed assertion and blocked outbound internet. `pnpm provision:hcs -- --create` is the one transaction-capable preparation script; run it only after the Hedera key/account check and record its actual output. A failed or ambiguous topic-creation attempt must be reconciled on-chain before retrying.

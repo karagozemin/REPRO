@@ -1,0 +1,46 @@
+# Implementation status — 6 December 2026
+
+Source of truth: `PRD.md` v1.1. **No PRD acceptance criterion is fully complete.** Current work is an owned-fixture engineering slice. `PARTIAL` means code exists but the specified acceptance test or external evidence has not passed. `BLOCKED` means an external prerequisite or security gate is missing.
+
+| ID | Status | Actual implementation evidence | Remaining acceptance blocker |
+|---|---|---|---|
+| FR-01 | PARTIAL | `packages/core/src/index.ts`: pinned owned fixture digest and normalized spec hash | Full Git commit and runtime image digest for public repo absent |
+| FR-02 | PARTIAL | Strict fixture schema rejects extra URLs, commands and unsupported profile | Public repo admission, DNS/size checks and hardened fetch absent |
+| FR-03 | NOT_STARTED | — | Typed AI planner and model integration absent |
+| FR-04 | PARTIAL | Integer estimate and expiry in core/API | Live signed provider offers, quote signature, actual asset and reserve absent |
+| FR-05 | PARTIAL | API returns `UNPROFITABLE` for fixture budget; `app.test.ts` | Real high-cost provider request and payment policy test absent |
+| FR-06 | BLOCKED | Purchase route fails closed | External customer, Hedera wallet, x402 settlement and confirmed transaction absent |
+| FR-07 | PARTIAL | One quote maps to one fixture job within process; proposed SQL schema in `infra/migrations/0001_core.sql` | Migration not applied; worker lease and restart recovery absent |
+| FR-08 | PARTIAL | Fixed pass/fail assertion and output/environment digests | Ephemeral isolated runner, pinned public repo and limits absent |
+| FR-09 | PARTIAL | `packages/core/src/ens.ts`, `GET /v1/agents/:name`, and `docs/deployments.md` record live Sepolia reads for all three subnames | Live records read, but endpoint records, signed metadata and service challenge absent |
+| FR-10 | BLOCKED | — | Agent account and paid provider input absent |
+| FR-11 | NOT_STARTED | — | Provider quote/result signature and replay validation absent |
+| FR-12 | PARTIAL | Fixture assertion compares expected vs actual | Multi-verifier semantic comparison and environment diff absent |
+| FR-13 | NOT_STARTED | — | Alternate verifier and bounded fallback absent |
+| FR-14 | PARTIAL | `packages/core/src/index.ts`: JCS digest, Ed25519 sign/verify; tamper test | Published persistent trusted key and complete receipt schema absent |
+| FR-15 | PARTIAL | Confirmed topic `0.0.11765207` and creation transaction in `docs/deployments.md` | Receipt commitment message, sequence and reconciliation absent |
+| FR-16 | PARTIAL | `packages/core/src/ledger.ts` separates eligible external revenue, funding, refunds, affiliated spend and actual costs; replay tests | No mirror-node reconciliation, persistent balanced journal or actual transfers |
+| FR-17 | NOT_STARTED | — | Quoted paid failure policy and real refund absent |
+| FR-18 | PARTIAL | `/network` reads live mirror-node account/topic evidence and labels revenue unreconciled | No live ledger, per-job margin, liabilities or treasury dashboard |
+| FR-19 | PARTIAL | Fixture receipt page, public JSON integrity upload, API check and local CLI | Durable receipt links, HCS checks and trusted key pinning absent |
+| FR-20 | NOT_STARTED | — | MCP and paid API client absent |
+| FR-21 | NOT_STARTED | — | ENS fleet management and revocation absent |
+| FR-22 | PARTIAL | `packages/core/src/policy.ts` has deterministic spend and state-transition guards with boundary tests | Not connected to durable reservations, authenticated operator policy or independent signer |
+| FR-23 | BLOCKED | — | Bloxchain docs, supported deployment, governed account and action tests absent |
+| FR-24 | NOT_STARTED | — | Optional registry identity absent |
+| FR-25 | PARTIAL | Fastify health route and redacted auth header logging | Audit log, metrics, alerts and reconciliation absent |
+| FR-26 | PARTIAL | Responsive pages, documentation navigation and text status labels | Full route set and accessibility audit absent |
+
+## Quality evidence
+
+`pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` passed locally on 6 December 2026 (10 tests, Next.js build). Live HTTP smoke checked `/health` and `/v1/capabilities`. Tests cover fixture pinning, integer decline, pass/fail, receipt tamper, fail-closed ENS, spending boundaries, job transitions, ledger classification/replay, and HTTP workflow including disabled purchase. HCS topic creation and E2B sandbox smoke passed, but no paid chain flow or receipt anchor test passed.
+
+## 6 December 2026 infrastructure update
+
+`.env` was created with mode `0600`; `.env.example` carries public configuration and empty credential placeholders. Git ignore rules were verified for common secret env filenames. Live ENS reads confirmed the three supplied names and context records but found no endpoint records. `scripts/check-prerequisites.ts` reports missing credential names without printing values. Hedera SDK and E2B SDK preparation scripts compile; both Hedera HCS topic creation and an E2B sandbox smoke subsequently ran; see evidence below.
+
+A real E2B owned-fixture sandbox smoke passed and was killed. Hedera account/key match and HCS topic creation were confirmed on testnet; these are infrastructure checks, not a paid verification job.
+
+## Submission-first deployment slice
+
+Next.js now exposes fixture verification and JSON receipt checking without the separate Fastify process, live ENS records, live Hedera mirror evidence, operator-gated E2B smoke, and a Markdown-backed docs UI. `vercel.json` and `.vercelignore` are prepared. The local PostgreSQL server was stopped. Production deployment, URL verification and hosted database remain separate gates.

@@ -1,0 +1,40 @@
+{
+  "name": "repro",
+  "private": true,
+  "packageManager": "pnpm@12.15.0",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @repro/web typecheck",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.json && pnpm --filter @repro/web build",
+    "dev:api": "tsx apps/api/src/server.ts",
+    "dev:web": "pnpm --filter @repro/web dev",
+    "verify-receipt": "tsx apps/api/src/verify-cli.ts",
+    "check:prerequisites": "tsx scripts/check-prerequisites.ts",
+    "smoke:e2b": "tsx scripts/e2b-smoke.ts",
+    "provision:hcs": "tsx scripts/provision-hcs.ts",
+    "inspect:hedera": "tsx scripts/inspect-hedera-account.ts",
+    "db:migrate": "tsx scripts/migrate.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.0.0",
+    "@hashgraph/sdk": "2.79.0",
+    "dotenv": "17.2.3",
+    "e2b": "2.67.1",
+    "fastify": "^5.6.0",
+    "json-canonicalize": "^2.0.0",
+    "pg": "8.16.3",
+    "viem": "2.58.10",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "8.15.5",
+    "eslint": "^9.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  }
+}

@@ -1,0 +1,93 @@
+import { createHash, generateKeyPairSync, sign, verify, type KeyObject } from 'node:crypto';
+import { canonicalize } from 'json-canonicalize';
+import { z } from 'zod';
+
+export const FIXTURE_MANIFEST = Object.freeze({ fixtureId: 'repro/arithmetic', version: 1, operation: 'add', operands: [2, 2], expectations: { passes: 4, fails: 5 } });
+export const FIXTURE_DIGEST = digest(canonical(FIXTURE_MANIFEST));
+export const PROFILE = 'owned-arithmetic-v1';
+export const selectors = ['passes', 'fails'] as const;
+export const specSchema = z.object({
+  fixtureId: z.literal('repro/arithmetic'),
+  fixtureDigest: z.string(),
+  profile: z.literal(PROFILE),
+  selector: z.enum(selectors),
+  maxBudgetUnits: z.string().regex(/^(0|[1-9][0-9]*)$/),
+}).strict();
+
+export type SpecInput = z.infer<typeof specSchema>;
+export type FixtureSpec = Omit<SpecInput, 'maxBudgetUnits'> & { specHash: string };
+
+export function digest(value: string): string {
+  return `sha256:${createHash('sha256').update(value).digest('hex')}`;
+}
+
+export function canonical(value: unknown): string {
+  const result = canonicalize(value);
+  if (typeof result !== 'string') throw new Error('Non-JSON value');
+  return result;
+}
+
+export function normalizeSpec(input: unknown): { spec: FixtureSpec; maxBudgetUnits: bigint } {
+  const parsed = specSchema.parse(input);
+  if (parsed.fixtureDigest !== FIXTURE_DIGEST) throw new DomainError('INVALID_SPEC', 'Fixture digest does not match the owned fixture.');
+  const { maxBudgetUnits: budget, ...fields } = parsed;
+  return { spec: { ...fields, specHash: digest(canonical(fields)) }, maxBudgetUnits: BigInt(budget) };
+}
+
+export class DomainError extends Error {
+  constructor(public readonly code: string, message: string) { super(message); }
+}
+
+export type CostModel = { compute: bigint; verifier: bigint; inference: bigint; fees: bigint; contingency: bigint; targetMarginBps: bigint; minimumProfit: bigint };
+
+export function price(input: CostModel, maxBudget: bigint) {
+  const cost = input.compute + input.verifier + input.inference + input.fees + input.contingency;
+  if (cost < 0n || input.targetMarginBps < 0n || input.targetMarginBps >= 10000n || maxBudget < 0n) throw new DomainError('INVALID_SPEC', 'Invalid cost model.');
+  const denominator = 10000n - input.targetMarginBps;
+  const marginPrice = (cost * 10000n + denominator - 1n) / denominator;
+  const minimum = marginPrice > cost + input.minimumProfit ? marginPrice : cost + input.minimumProfit;
+  return { estimatedCostUnits: cost.toString(), minimumPriceUnits: minimum.toString(), projectedMarginUnits: (minimum - cost).toString(), accepted: minimum <= maxBudget };
+}
+
+export type ReceiptPayload = {
+  schemaVersion: '1.0'; receiptId: string; jobId: string; mode: 'OWNED_FIXTURE';
+  spec: FixtureSpec; verdict: 'PASS' | 'FAIL'; assertion: { actual: number; expected: number; matched: boolean };
+  execution: { outputHash: string; environment: string; durationMs: number; exitCode: number };
+  payments: { customerTx: null; inputTxs: [] }; issuedAt: string; signerKeyId: string;
+};
+export type Receipt = { payload: ReceiptPayload; payloadHash: string; signature: string; publicKey: string; anchor: null };
+
+const DOMAIN = Buffer.from('REPRO-RECEIPT-v1\0');
+export function newSigner() {
+  const keys = generateKeyPairSync('ed25519');
+  const publicKey = keys.publicKey.export({ type: 'spki', format: 'der' }).toString('base64url');
+  return { privateKey: keys.privateKey, publicKey, keyId: digest(publicKey) };
+}
+
+export function issueReceipt(payload: ReceiptPayload, signer: { privateKey: KeyObject; publicKey: string }): Receipt {
+  const payloadHash = digest(canonical(payload));
+  const signature = sign(null, Buffer.concat([DOMAIN, Buffer.from(payloadHash)]), signer.privateKey).toString('base64url');
+  return { payload, payloadHash, signature, publicKey: signer.publicKey, anchor: null };
+}
+
+export function verifyReceipt(value: unknown): { integrity: 'VALID' | 'INVALID'; chain: 'UNAVAILABLE'; reproducibility: 'NOT_CHECKED'; independence: 'NOT_CLAIMED' } {
+  try {
+    const receipt = value as Receipt;
+    const hash = digest(canonical(receipt.payload));
+    const key = { key: Buffer.from(receipt.publicKey, 'base64url'), format: 'der' as const, type: 'spki' as const };
+    const valid = hash === receipt.payloadHash && receipt.payload.signerKeyId === digest(receipt.publicKey) &&
+      verify(null, Buffer.concat([DOMAIN, Buffer.from(hash)]), key, Buffer.from(receipt.signature, 'base64url'));
+    return { integrity: valid ? 'VALID' : 'INVALID', chain: 'UNAVAILABLE', reproducibility: 'NOT_CHECKED', independence: 'NOT_CLAIMED' };
+  } catch {
+    return { integrity: 'INVALID', chain: 'UNAVAILABLE', reproducibility: 'NOT_CHECKED', independence: 'NOT_CLAIMED' };
+  }
+}
+
+export function executeOwnedFixture(selector: 'passes' | 'fails') {
+  const started = performance.now();
+  const actual = FIXTURE_MANIFEST.operands[0]! + FIXTURE_MANIFEST.operands[1]!;
+  const expected = FIXTURE_MANIFEST.expectations[selector];
+  const matched = actual === expected;
+  const output = canonical({ actual, expected, matched });
+  return { verdict: matched ? 'PASS' as const : 'FAIL' as const, assertion: { actual, expected, matched }, execution: { outputHash: digest(output), environment: `node:${process.version}`, durationMs: Math.max(0, performance.now() - started), exitCode: matched ? 0 : 1 } };
+}

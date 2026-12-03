@@ -1,0 +1,8 @@
+.env*
+!.env.example
+.local/
+.vercel/
+node_modules/
+dist/
+*.pem
+*.key
