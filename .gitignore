@@ -10,3 +10,6 @@ dist/
 .local/
 .vercel/
 .vercel
+video/assets/
+video/build.log
+__pycache__/

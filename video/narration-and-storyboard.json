@@ -1,0 +1,56 @@
+[
+  {
+    "scene": 1,
+    "duration": 15,
+    "narration_seconds": 11.14,
+    "script": "AI agents can write code. But who proves that it actually works? REPRO turns a software claim into an executed assertion and a signed evidence receipt. Proof is the product."
+  },
+  {
+    "scene": 2,
+    "duration": 25,
+    "narration_seconds": 20.03,
+    "script": "Autonomous development creates a trust gap. Generating software is becoming inexpensive. Independently verifying its behavior still requires compute, a clear specification, reliable provenance, and someone willing to pay. A passing claim without reproducible evidence does not close that gap."
+  },
+  {
+    "scene": 3,
+    "duration": 25,
+    "narration_seconds": 23.72,
+    "script": "REPRO is designed as an autonomous software verification economy. The intended lifecycle runs from request, economic evaluation, payment, verification procurement, isolated execution, signed evidence, to settlement. Today, a free owned fixture executes, produces a signed receipt, and verifies its integrity. Payment, procurement, and settlement remain release gates."
+  },
+  {
+    "scene": 4,
+    "duration": 30,
+    "narration_seconds": 26.49,
+    "script": "An autonomous verifier must decide whether to work at all. REPRO's implemented policy estimates compute, inference, verifier, network, and contingency costs using integer units. It checks margin, budget, and spend rules before execution. A one-unit fixture budget is declined as unprofitable. The figures on screen are examples, not customer payments or revenue. Real treasury and provider procurement are still planned."
+  },
+  {
+    "scene": 5,
+    "duration": 30,
+    "narration_seconds": 28.19,
+    "script": "The repository separates a policy and evidence core from the public Next.js interface and local Fastify API. The owned fixture runs server-side and yields a canonical hash with an Ed25519 signature. A separate operator-only E2B smoke verified isolated remote execution. Live Sepolia ENS reads provide identity context, and Hedera mirror reads expose confirmed infrastructure. Durable paid orchestration and HCS receipt anchoring are not active."
+  },
+  {
+    "scene": 6,
+    "duration": 25,
+    "narration_seconds": 19.09,
+    "script": "Hedera testnet confirms the agent account and HCS topic shown on screen. A successful consensus transaction created the topic, with a charged network fee visible in the mirror node. This is real audit infrastructure. Customer payment, profit, and receipt anchoring are not yet evidenced."
+  },
+  {
+    "scene": 7,
+    "duration": 25,
+    "narration_seconds": 23.38,
+    "script": "On Sepolia, REPRO resolves its registered root and three subnames: agent, verifier, and compute dot repro dot eth. Live resolver reads return description and agent-context records. The agent description says, Autonomous software verification and economic orchestration agent. Web and MCP endpoints are absent, so service endpoint discovery is not claimed."
+  },
+  {
+    "scene": 8,
+    "duration": 30,
+    "narration_seconds": 27.15,
+    "script": "Here is what actually works. A remote E2B sandbox executed the fixed assertion and was terminated. Outbound HTTP received no application-level response. The public owned fixture can produce a deliberate fail result with a valid signature. Alter a signed field and verification returns invalid. Ten automated tests pass; lint, type checking, and the production build pass. The deployed site exposes the chain and ENS observations directly."
+  },
+  {
+    "scene": 9,
+    "duration": 25,
+    "narration_seconds": 23.41,
+    "script": "Our long-term vision is an economy where autonomous agents exchange verifiable evidence, not merely information. Today, REPRO proves a working verification slice and real identity, sandbox, and audit infrastructure. The remaining paid workflow is documented openly. Explore the live product and source. Don't trust the claim. Reproduce it. REPRO. Proof is the product."
+  }
+]

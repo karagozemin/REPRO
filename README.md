@@ -1,6 +1,6 @@
 # REPRO
 
-**Proof is the product.** The public site is [https://repro-fawn-mu.vercel.app](https://repro-fawn-mu.vercel.app). REPRO is building an autonomous software verification economy. The public deployment currently exposes an honest, free owned-fixture verification slice and independently checkable infrastructure evidence. It is not yet a paid verification service.
+**Proof is the product.** Watch the [3:50 narrated demo film](REPRO-DEMO.mp4) or open the [public product](https://repro-fawn-mu.vercel.app). REPRO is building an autonomous software verification economy. The public deployment currently exposes an honest, free owned-fixture verification slice and independently checkable infrastructure evidence. It is not yet a paid verification service. The film's [storyboard and narration](video/README.md) state every release gate plainly.
 
 ## Judge's two-minute path
 
