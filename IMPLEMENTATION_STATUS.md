@@ -17,12 +17,12 @@ Source of truth: `PRD.md` v1.1. **No PRD acceptance criterion is fully complete.
 | FR-11 | NOT_STARTED | — | Provider quote/result signature and replay validation absent |
 | FR-12 | PARTIAL | Fixture assertion compares expected vs actual | Multi-verifier semantic comparison and environment diff absent |
 | FR-13 | NOT_STARTED | — | Alternate verifier and bounded fallback absent |
-| FR-14 | PARTIAL | `packages/core/src/index.ts`: JCS digest, Ed25519 sign/verify; tamper test | Published persistent trusted key and complete receipt schema absent |
-| FR-15 | PARTIAL | Confirmed topic `0.0.11765207` and creation transaction in `docs/deployments.md` | Receipt commitment message, sequence and reconciliation absent |
+| FR-14 | PARTIAL | `packages/core/src/index.ts`: JCS digest, Ed25519 sign/verify; persistent production key stored in Vercel Secret and public key exposed by fixture capabilities; tamper and key-mismatch tests | Public receipts still depend on the deployment operator's key claim, lack durable historical key registry and full paid receipt schema |
+| FR-15 | PARTIAL | Real unpaid owned-fixture receipt hash submitted to topic `0.0.11765207`, sequence 1; mirror message and transaction independently checked; `packages/core/src/hcs.ts` | Automated paid-job anchoring and minimal economic events still absent |
 | FR-16 | PARTIAL | `packages/core/src/ledger.ts` separates eligible external revenue, funding, refunds, affiliated spend and actual costs; replay tests | No mirror-node reconciliation, persistent balanced journal or actual transfers |
 | FR-17 | NOT_STARTED | — | Quoted paid failure policy and real refund absent |
 | FR-18 | PARTIAL | `/network` reads live mirror-node account/topic evidence and labels revenue unreconciled | No live ledger, per-job margin, liabilities or treasury dashboard |
-| FR-19 | PARTIAL | Fixture receipt page, public JSON integrity upload, API check and local CLI | Durable receipt links, HCS checks and trusted key pinning absent |
+| FR-19 | PARTIAL | Fixture receipt page, public JSON upload, published operator key, mirror-backed HCS check and CLI; sample in `evidence/owned-fixture-hcs-2026-12-07.json` | Durable receipt links, paid-job receipt and independent reproducibility still absent |
 | FR-20 | NOT_STARTED | — | MCP and paid API client absent |
 | FR-21 | NOT_STARTED | — | ENS fleet management and revocation absent |
 | FR-22 | PARTIAL | `packages/core/src/policy.ts` has deterministic spend and state-transition guards with boundary tests | Not connected to durable reservations, authenticated operator policy or independent signer |
@@ -46,3 +46,11 @@ A real E2B owned-fixture sandbox smoke passed and was killed. Hedera account/key
 Next.js now exposes fixture verification and JSON receipt checking without the separate Fastify process, live ENS records, live Hedera mirror evidence, operator-gated E2B smoke, and a Markdown-backed docs UI. `vercel.json` and `.vercelignore` are prepared. The local PostgreSQL server was stopped. Production deployment and anonymous URL/API checks passed; hosted database and paid workflow remain separate gates.
 
 Vercel production deployment `dpl_6Wr7g7f6L5atH4zse7AH75Se7keg` is READY at https://repro-fawn-mu.vercel.app/ and was checked anonymously. Deployed free fixture, live ENS read, Hedera mirror read, operator-gated E2B smoke, and docs navigation passed targeted live checks. No paid job or ENS endpoint record is claimed.
+
+## Persistent fixture signer — 7 December 2026
+
+An Ed25519 PKCS8 key was generated into ignored local `.env` without replacing any prior value and added to Vercel Production as a secret. The public fixture capabilities endpoint publishes its key ID and public key. Both API implementations can load the configured signer; the public verifier reports `MATCHED`, `DIFFERENT`, or `UNAVAILABLE` for key comparison separately from signature integrity. This is an operator-controlled identity, not independent verifier corroboration. The deployed result and key ID must be checked after the next production build; durable job records remain absent.
+
+## First real receipt commitment — 7 December 2026
+
+An unpaid owned-fixture PASS receipt with hash `sha256:58dd51d1af4f65c2ae69e15c53a4561d2d3cec7318bec83e21709b87ca8dfa94` was submitted to HCS topic `0.0.11765207`. Transaction `0.0.11764517-1796647348-881137178` succeeded, sequence `1`, consensus time `1796647354.437443104`. The mirror message payload and confirmed transaction were checked by `pnpm verify-receipt evidence/owned-fixture-hcs-2026-12-07.json`, returning `VALID`, `MATCHED`, `CONFIRMED`, `NOT_CHECKED`, `NOT_CLAIMED`. This is a genuine testnet commitment to an owned fixture, not payment, independent verification or a public-repository job.

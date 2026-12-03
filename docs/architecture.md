@@ -2,7 +2,7 @@
 
 ## Current slice
 
-The standalone policy module enforces deterministic spend limits but is not wired to a signer or durable reservations. The current API and web app can demonstrate immutable **owned fixture data**, integer-based decline, a real pass/fail assertion, and a signed receipt. This path is explicitly free and process-local. The signer is ephemeral; the JSON receipt pins its public key for integrity verification but cannot prove the key belongs to a deployed REPRO operator. The API refuses `APP_MODE` values other than `fixture`, and the purchase endpoint returns 503.
+The standalone policy module enforces deterministic spend limits but is not wired to durable reservations. The current API and web app can demonstrate immutable **owned fixture data**, integer-based decline, a real pass/fail assertion, and a signed receipt. This path is explicitly free and process-local. The public web signer uses a persistent Vercel Secret and publishes its operator-controlled public key; local Fastify falls back to an ephemeral key if unconfigured. A separate operator command anchored one unpaid fixture receipt to HCS, and public verification checks the mirror message and transaction. This is not automatic paid-job anchoring or independent corroboration. The API refuses `APP_MODE` values other than `fixture`, and the purchase endpoint returns 503.
 
 ## Production boundaries to implement
 

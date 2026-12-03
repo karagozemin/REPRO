@@ -1,0 +1,9 @@
+{
+  "algorithm": "Ed25519",
+  "keyId": "sha256:2148a60670da840a51304c4764f9354f260480f6cdb6222fdb6cd9a2d0066429",
+  "publicKey": "MCowBQYDK2VwAyEAXrWx1PPvfUsXyLfLJuiUvD0BD3a1QGtszPceFvBpQ2c",
+  "network": "hedera:testnet",
+  "hcsTopicId": "0.0.11765207",
+  "mirrorNodeUrl": "https://testnet.mirrornode.hedera.com",
+  "trustNote": "Operator-published key for REPRO fixture receipts; not independent assurance."
+}

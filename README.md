@@ -5,7 +5,7 @@
 ## Judge's two-minute path
 
 1. Open [Verify](https://repro-fawn-mu.vercel.app/verify). Choose **Expected fail**, keep the 100-unit fixture budget, calculate the estimate, then run. A FAIL is a delivered assertion result, not a failed service. Download the JSON receipt.
-2. Open [Receipt check](https://repro-fawn-mu.vercel.app/receipts/verify), upload the JSON, and observe `VALID` integrity and `UNAVAILABLE` chain confirmation. Change a signed field in the JSON and upload again to see `INVALID`.
+2. Open [Receipt check](https://repro-fawn-mu.vercel.app/receipts/verify), upload the JSON, and observe `VALID` integrity and `UNAVAILABLE` chain confirmation for an unanchored new run. Change a signed field in the JSON and upload again to see `INVALID`. For a real anchored owned-fixture example, upload [this JSON receipt](evidence/owned-fixture-hcs-2026-12-07.json) and check the HCS result after the updated deployment is live.
 3. Enter `1` as the fixture budget and request another estimate. The API returns `UNPROFITABLE` before any payment or execution.
 4. Open [Agents](https://repro-fawn-mu.vercel.app/agents) and resolve each Sepolia name. Context records are live; endpoint records are absent. Open [Network](https://repro-fawn-mu.vercel.app/network) for a fresh Hedera mirror query and the actual HCS topic creation transaction.
 5. Open [Documentation](https://repro-fawn-mu.vercel.app/docs) for the PRD, requirement matrix, security model, evidence register, and sponsor gates. These pages are built from the Markdown in this repository.
@@ -15,18 +15,19 @@ The fixture route runs owned code in the Next.js server, while the separately ve
 ## Public product surfaces
 
 - `/verify`: pinned REPRO-owned arithmetic fixture, integer-unit estimate, low-budget decline, actual pass/fail assertion, signed JSON receipt. Fixture units are illustrative; no payment is accepted.
-- `/receipts/verify`: checks canonical receipt hash and Ed25519 signature from an uploaded JSON file. Fixture signer keys are ephemeral and embedded, so integrity does not establish a trusted operator identity. Fixture receipts are not HCS-anchored.
+- `/receipts/verify`: checks canonical receipt hash and Ed25519 signature from an uploaded JSON file. The production signer uses one persistent key and the verifier compares it with the public key in `/api/fixture/capabilities`. `MATCHED` means the key matches this deployment's configuration, not independent assurance. Newly generated public fixture receipts are not automatically HCS-anchored; one explicitly submitted owned-fixture receipt has a confirmed HCS commitment.
 - `/agents`: live Sepolia ENS resolution through viem. `agent.repro.eth`, `verifier.repro.eth`, and `compute.repro.eth` have observed `description` and `agent-context` records; endpoint records were absent at the last check. No provider procurement is enabled.
 - `/network`: live Hedera mirror-node query for agent account `0.0.11764517`, HCS topic `0.0.11765207`, and confirmed topic-creation transaction `0.0.11764517@1796574225.178989752`. This is infrastructure evidence, not customer revenue or a receipt anchor. Operator-authenticated E2B fixed-fixture smoke is available when its deployment secrets are set.
 - `/docs`: generated at build time from this repository’s Markdown, including the full [PRD](PRD.md), [implementation status](IMPLEMENTATION_STATUS.md), [verified evidence](docs/evidence.md), and [submission draft](docs/ethglobal-submission.md).
 
 ## Verified integrations
 
-On 6 December 2026, a real Hedera testnet HCS topic creation was confirmed by the [mirror transaction](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796574225-178989752), with a charged fee of `59733587` tinybar. Live Sepolia reads resolved the three ENS names and their text records. The [Blocky402 facilitator](https://api.testnet.blocky402.com/supported) advertised x402 v2 `exact` on `hedera:testnet`. A real E2B sandbox executed a fixed assertion and an outbound HTTP check received no application-level response; the sandbox was killed. These observations do not amount to a paid job, outbound verifier purchase, HCS receipt anchor, or independent corroboration.
+On 6 December 2026, a real Hedera testnet HCS topic creation was confirmed by the [mirror transaction](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796574225-178989752), with a charged fee of `59733587` tinybar. On 7 December, [an unpaid owned-fixture receipt](evidence/owned-fixture-hcs-2026-12-07.json) was signed and committed to [HCS message 1](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/1). Live Sepolia reads resolved the three ENS names and their text records. The [Blocky402 facilitator](https://api.testnet.blocky402.com/supported) advertised x402 v2 `exact` on `hedera:testnet`. A real E2B sandbox executed a fixed assertion and an outbound HTTP check received no application-level response; the sandbox was killed. These observations do not amount to a paid job, outbound verifier purchase, paid-job HCS anchor, or independent corroboration.
 
 | Evidence | Confirmed observation | What it does not prove |
 |---|---|---|
 | [Hedera mirror transaction](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796574225-178989752) | `CONSENSUSCREATETOPIC`, `SUCCESS`, topic `0.0.11765207`, fee `59733587` tinybar | No customer payment, HCS receipt anchor, or profit |
+| [HCS fixture message](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/1) | Signed owned-fixture receipt hash confirmed at sequence 1; CLI returns `VALID`, `MATCHED`, `CONFIRMED` | No paid customer, independent verifier or actual revenue |
 | [Live chain API](https://repro-fawn-mu.vercel.app/api/chain) | Current testnet account balance and confirmed topic creation from the mirror node | No ledger or settled x402 job |
 | [Live ENS API](https://repro-fawn-mu.vercel.app/api/agents/agent.repro.eth) | Sepolia resolver, description and `agent-context` for registered subnames | No service endpoint, signed metadata, or independent verifier |
 | [Evidence register](docs/evidence.md) | Remote E2B fixed-fixture smoke; public operator rerun passed with network denied; 10 local tests passed | No untrusted public-repo execution or third-party corroboration |
@@ -52,13 +53,13 @@ flowchart LR
   S[E2B isolated smoke] --> O[Operator-only result]
 ```
 
-The diagram shows deployed paths. Paid x402 settlement, verifier procurement, durable worker orchestration and HCS receipt anchoring remain release gates, not hidden steps in this flow.
+The diagram shows the deployed public flow. Paid x402 settlement, verifier procurement, durable worker orchestration and automated HCS receipt anchoring remain release gates. A separate operator script submitted one authentic owned-fixture receipt commitment to HCS for verification testing.
 
 Fixture prices are test units only. The intended real model is `estimatedCost = compute + inference + verifier + network fees + contingency`, and `minimumPrice = ceil(estimatedCost / (1 - targetMargin))`, subject to policy and reserve checks. Funding and same-operator transfers cannot be external customer revenue.
 
 ## Deployment and current limits
 
-See [deployment instructions](docs/deployment.md) and [ENS record URLs](docs/ens-records.md). Hedera x402 customer settlement, an unrelated paying customer, a paid verifier input, durable public jobs, HCS receipt anchoring, ENS service endpoints and signed metadata, public repository sandbox profiles, an AI planner, and the Bloxchain governed reserve remain unimplemented or unverified. Sponsor eligibility gates remain blocked until actual transactions and workflows are evidenced. The full [PRD](PRD.md) remains the product contract; [status](IMPLEMENTATION_STATUS.md) maps all 26 functional requirements.
+See [deployment instructions](docs/deployment.md) and [ENS record URLs](docs/ens-records.md). Hedera x402 customer settlement, an unrelated paying customer, a paid verifier input, durable public jobs, automated paid-job HCS receipt anchoring, ENS service endpoints and signed metadata, public repository sandbox profiles, an AI planner, and the Bloxchain governed reserve remain unimplemented or unverified. Sponsor eligibility gates remain blocked until actual transactions and workflows are evidenced. The full [PRD](PRD.md) remains the product contract; [status](IMPLEMENTATION_STATUS.md) maps all 26 functional requirements.
 
 ### Sponsor readiness at submission time
 

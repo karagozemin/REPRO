@@ -12,14 +12,14 @@ The local configuration file is `/Users/eminkaragoz/Desktop/projects/REPRO/.env`
 | `E2B_API_KEY` | Remote sandbox smoke and execution | Your E2B secret key |
 | `DATABASE_URL` | Durable paid-job state and reconciled ledger | PostgreSQL connection string with least-privilege app credentials |
 
-The private-key type is essential: HEX encoding alone does not identify ECDSA versus Ed25519. The HCS topic creation script refuses to send a transaction if its derived public key does not match the on-chain account key. No transaction script has run yet.
+The private-key type is essential: HEX encoding alone does not identify ECDSA versus Ed25519. The HCS topic creation script refuses to send a transaction if its derived public key does not match the on-chain account key. Topic `0.0.11765207` was confirmed on testnet; do not create another topic for this deployment.
 
 ## Fill when enabling the corresponding feature
 
 | Variable | Requirement |
 |---|---|
 | `ENS_SIGNER_PRIVATE_KEY` | Required only if REPRO will publish/update ENS endpoint records. Use a delegated Sepolia EVM key authorized for these resolver records. Existing `agent-context` records alone do not provide an endpoint. |
-| `RECEIPT_SIGNING_PRIVATE_KEY` | Required for durable trusted receipts. Persistent signer key format and storage integration are still being implemented; leave blank until specified. |
+| `RECEIPT_SIGNING_PRIVATE_KEY` | Ed25519 PKCS8 DER encoded as base64url. A generated key is stored in ignored local `.env` and Vercel Production Secret. Keep the same key for historical receipts; rotation needs a published key history. |
 | `HEDERA_VERIFIER_ACCOUNT_ID`, `HEDERA_VERIFIER_PRIVATE_KEY`, `HEDERA_VERIFIER_KEY_TYPE`, `VERIFIER_SIGNING_PRIVATE_KEY` | Required only for a separately deployed REPRO-operated verifier. An independent external provider needs its own verified identity and payment endpoint instead. |
 | `OPERATOR_AUTH_SECRET` | Required before operator policy and treasury routes are exposed. |
 | `E2B_TEMPLATE_ID` | Required if a custom reviewed runtime template is selected for public code. The default template is only used for the owned-fixture smoke. |
@@ -27,7 +27,7 @@ The private-key type is essential: HEX encoding alone does not identify ECDSA ve
 | `ARTIFACT_BUCKET` | Required for private durable artifacts. |
 | `BLOXCHAIN_CHAIN_ID`, `BLOXCHAIN_RPC_URL`, `BLOXCHAIN_ACCOUNT_ADDRESS`, `BLOXCHAIN_OPERATOR_PRIVATE_KEY`, `BLOXCHAIN_AGENT_PRIVATE_KEY` | Required only after the governed reserve is implemented and `BLOXCHAIN_ENABLED=true`. This reserve is separate from Hedera. |
 
-`HEDERA_HCS_TOPIC_ID` is intentionally blank until a real topic is created and confirmed. The creation script prints the actual topic and transaction IDs for recording. Do not fill it with a sample value.
+`HEDERA_HCS_TOPIC_ID=0.0.11765207` is a real confirmed topic. The creation script refuses duplicate creation while this ID is configured.
 
 ## Already populated public values
 

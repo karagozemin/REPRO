@@ -1,4 +1,4 @@
-import { createHash, generateKeyPairSync, sign, verify, type KeyObject } from 'node:crypto';
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from 'node:crypto';
 import { canonicalize } from 'json-canonicalize';
 import { z } from 'zod';
 
@@ -55,7 +55,8 @@ export type ReceiptPayload = {
   execution: { outputHash: string; environment: string; durationMs: number; exitCode: number };
   payments: { customerTx: null; inputTxs: [] }; issuedAt: string; signerKeyId: string;
 };
-export type Receipt = { payload: ReceiptPayload; payloadHash: string; signature: string; publicKey: string; anchor: null };
+export type HcsAnchor = { network: 'hedera:testnet'; topicId: string; sequenceNumber: number; transactionId: string; consensusTimestamp: string };
+export type Receipt = { payload: ReceiptPayload; payloadHash: string; signature: string; publicKey: string; anchor: HcsAnchor | null };
 
 const DOMAIN = Buffer.from('REPRO-RECEIPT-v1\0');
 export function newSigner() {
@@ -64,22 +65,35 @@ export function newSigner() {
   return { privateKey: keys.privateKey, publicKey, keyId: digest(publicKey) };
 }
 
+export function signerFromPkcs8(encoded: string) {
+  if (!/^[A-Za-z0-9_-]+$/.test(encoded)) throw new DomainError('INVALID_SIGNER', 'Receipt signing key format is invalid.');
+  const privateKey = createPrivateKey({ key: Buffer.from(encoded, 'base64url'), format: 'der', type: 'pkcs8' });
+  if (privateKey.asymmetricKeyType !== 'ed25519') throw new DomainError('INVALID_SIGNER', 'Receipt signing key must be Ed25519.');
+  const publicKey = createPublicKey(privateKey).export({ type: 'spki', format: 'der' }).toString('base64url');
+  return { privateKey, publicKey, keyId: digest(publicKey) };
+}
+
+export function exportSignerPkcs8(privateKey: KeyObject) {
+  if (privateKey.asymmetricKeyType !== 'ed25519') throw new DomainError('INVALID_SIGNER', 'Receipt signing key must be Ed25519.');
+  return privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64url');
+}
+
 export function issueReceipt(payload: ReceiptPayload, signer: { privateKey: KeyObject; publicKey: string }): Receipt {
   const payloadHash = digest(canonical(payload));
   const signature = sign(null, Buffer.concat([DOMAIN, Buffer.from(payloadHash)]), signer.privateKey).toString('base64url');
   return { payload, payloadHash, signature, publicKey: signer.publicKey, anchor: null };
 }
 
-export function verifyReceipt(value: unknown): { integrity: 'VALID' | 'INVALID'; chain: 'UNAVAILABLE'; reproducibility: 'NOT_CHECKED'; independence: 'NOT_CLAIMED' } {
+export function verifyReceipt(value: unknown, expectedPublicKey?: string): { integrity: 'VALID' | 'INVALID'; signerIdentity: 'MATCHED' | 'DIFFERENT' | 'UNAVAILABLE'; chain: 'UNAVAILABLE'; reproducibility: 'NOT_CHECKED'; independence: 'NOT_CLAIMED' } {
   try {
     const receipt = value as Receipt;
     const hash = digest(canonical(receipt.payload));
     const key = { key: Buffer.from(receipt.publicKey, 'base64url'), format: 'der' as const, type: 'spki' as const };
     const valid = hash === receipt.payloadHash && receipt.payload.signerKeyId === digest(receipt.publicKey) &&
       verify(null, Buffer.concat([DOMAIN, Buffer.from(hash)]), key, Buffer.from(receipt.signature, 'base64url'));
-    return { integrity: valid ? 'VALID' : 'INVALID', chain: 'UNAVAILABLE', reproducibility: 'NOT_CHECKED', independence: 'NOT_CLAIMED' };
+    return { integrity: valid ? 'VALID' : 'INVALID', signerIdentity: expectedPublicKey ? receipt.publicKey === expectedPublicKey ? 'MATCHED' : 'DIFFERENT' : 'UNAVAILABLE', chain: 'UNAVAILABLE', reproducibility: 'NOT_CHECKED', independence: 'NOT_CLAIMED' };
   } catch {
-    return { integrity: 'INVALID', chain: 'UNAVAILABLE', reproducibility: 'NOT_CHECKED', independence: 'NOT_CLAIMED' };
+    return { integrity: 'INVALID', signerIdentity: 'UNAVAILABLE', chain: 'UNAVAILABLE', reproducibility: 'NOT_CHECKED', independence: 'NOT_CLAIMED' };
   }
 }
 

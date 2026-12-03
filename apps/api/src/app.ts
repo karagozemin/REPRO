@@ -2,13 +2,13 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import { randomUUID } from 'node:crypto';
 import { ZodError } from 'zod';
-import { DomainError, executeOwnedFixture, FIXTURE_DIGEST, issueReceipt, newSigner, normalizeSpec, price, PROFILE, type FixtureSpec, type Receipt, verifyReceipt } from '../../../packages/core/src/index.js';
+import { DomainError, executeOwnedFixture, FIXTURE_DIGEST, issueReceipt, newSigner, normalizeSpec, price, PROFILE, signerFromPkcs8, type FixtureSpec, type Receipt, verifyReceipt } from '../../../packages/core/src/index.js';
 import { resolveAgentRecords } from '../../../packages/core/src/ens.js';
 
 type Quote = { id: string; spec: FixtureSpec; expiresAt: string; estimate: ReturnType<typeof price>; payable: false; mode: 'OWNED_FIXTURE' };
 export function createApp() {
   const app = Fastify({ logger: { redact: ['req.headers.authorization', 'req.headers.payment-signature'] }, bodyLimit: 16_384 });
-  const signer = newSigner();
+  const signer = process.env.RECEIPT_SIGNING_PRIVATE_KEY ? signerFromPkcs8(process.env.RECEIPT_SIGNING_PRIVATE_KEY) : newSigner();
   const quotes = new Map<string, Quote>();
   const jobs = new Map<string, { id: string; quoteId: string; state: 'DELIVERED'; verdict: 'PASS' | 'FAIL'; receiptId: string; paymentStatus: 'NOT_APPLICABLE'; anchorStatus: 'UNAVAILABLE' }>();
   const receipts = new Map<string, Receipt>();
@@ -19,7 +19,7 @@ export function createApp() {
     reply.code(code === 'INTERNAL_ERROR' ? 500 : 400).send({ code, message: code === 'INTERNAL_ERROR' ? 'Request failed.' : error instanceof Error ? error.message : 'Invalid request.', retryable: false, correlationId: request.id });
   });
   app.get('/health', async () => ({ status: 'ready', mode: 'OWNED_FIXTURE', payments: 'DISABLED', publicRepoExecution: 'DISABLED' }));
-  app.get('/v1/capabilities', async () => ({ mode: 'OWNED_FIXTURE', fixtureId: 'repro/arithmetic', fixtureDigest: FIXTURE_DIGEST, profile: PROFILE, selectors: ['passes', 'fails'], payments: false, publicRepoExecution: false, receiptSignerKeyId: signer.keyId, receiptPublicKey: signer.publicKey, keyPersistence: 'PROCESS_ONLY' }));
+  app.get('/v1/capabilities', async () => ({ mode: 'OWNED_FIXTURE', fixtureId: 'repro/arithmetic', fixtureDigest: FIXTURE_DIGEST, profile: PROFILE, selectors: ['passes', 'fails'], payments: false, publicRepoExecution: false, receiptSignerKeyId: signer.keyId, receiptPublicKey: signer.publicKey, keyPersistence: process.env.RECEIPT_SIGNING_PRIVATE_KEY ? 'CONFIGURED' : 'PROCESS_ONLY' }));
   app.get<{ Params: { name: string } }>('/v1/agents/:name', async (request, reply) => {
     const rpcUrl = process.env.ENS_RPC_URL;
     const rootName = process.env.ENS_ROOT_NAME;
@@ -57,6 +57,6 @@ export function createApp() {
   app.post<{ Params: { id: string } }>('/v1/quotes/:id/purchase', async (_request, reply) => reply.code(503).send({ code: 'PAYMENT_UNAVAILABLE', message: 'Hedera x402 settlement is not configured; no payment was accepted.', retryable: false }));
   app.get<{ Params: { id: string } }>('/v1/jobs/:id', async (request, reply) => jobs.get(request.params.id) ?? reply.code(404).send({ code: 'NOT_FOUND' }));
   app.get<{ Params: { id: string } }>('/v1/receipts/:id', async (request, reply) => receipts.get(request.params.id) ?? reply.code(404).send({ code: 'NOT_FOUND' }));
-  app.post('/v1/receipts/verify', async (request) => verifyReceipt(request.body));
+  app.post('/v1/receipts/verify', async (request) => verifyReceipt(request.body, process.env.RECEIPT_SIGNING_PRIVATE_KEY ? signer.publicKey : undefined));
   return app;
 }

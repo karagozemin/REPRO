@@ -14,7 +14,7 @@
 
 ## Honest limitations / sponsor gates
 
-This is not yet a paid end-to-end verification business. There is no unrelated customer payment, outbound paid verifier input, public repository sandbox profile, persistent public receipt signer, HCS receipt anchor, reconciled ledger, or Bloxchain governed account. Hedera Most Profitable Agent, ENS integration, and ParticleCS sponsor gates are not yet satisfied. Do not claim finalist status or sponsor eligibility from infrastructure evidence alone. See `IMPLEMENTATION_STATUS.md` and `docs/sponsor-readiness.md`.
+This is not yet a paid end-to-end verification business. There is no unrelated customer payment, outbound paid verifier input, public repository sandbox profile, automated paid-job HCS receipt anchor, reconciled ledger, or Bloxchain governed account. One operator-signed unpaid fixture receipt has a confirmed HCS commitment. Hedera Most Profitable Agent, ENS integration, and ParticleCS sponsor gates are not yet satisfied. Do not claim finalist status or sponsor eligibility from infrastructure evidence alone. See `IMPLEMENTATION_STATUS.md` and `docs/sponsor-readiness.md`.
 
 ## Demo video outline (target 2:30–3:30; record only real screens)
 

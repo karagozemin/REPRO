@@ -13,6 +13,7 @@
     "check:prerequisites": "tsx scripts/check-prerequisites.ts",
     "smoke:e2b": "tsx scripts/e2b-smoke.ts",
     "provision:hcs": "tsx scripts/provision-hcs.ts",
+    "anchor:fixture": "tsx scripts/anchor-fixture-receipt.ts",
     "inspect:hedera": "tsx scripts/inspect-hedera-account.ts",
     "db:migrate": "tsx scripts/migrate.ts"
   },
