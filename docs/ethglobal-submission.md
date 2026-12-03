@@ -29,8 +29,8 @@ A stronger sponsor demo must be recorded only after a genuine unrelated customer
 
 ## Submission fields to complete after deployment
 
-- Public application URL: pending verified Vercel deployment.
-- Public repository: https://github.com/karagozemin/REPRO
+- Public application URL: https://repro-fawn-mu.vercel.app/ (anonymous HTTP and API checks passed 6 December 2026).
+- Public repository: https://github.com/karagozemin/REPRO (public `main`, commit `b0aa4fb` at initial deployment; check current HEAD before submitting).
 - Demo video URL: pending actual recording.
 - Team members and event registration: confirm in ETHGlobal dashboard.
 - Sponsor categories: select only those whose gates pass before the deadline.

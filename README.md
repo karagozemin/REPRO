@@ -1,6 +1,16 @@
 # REPRO
 
-**Proof is the product.** REPRO is building an autonomous software verification economy. The public deployment currently exposes an honest, free owned-fixture verification slice and independently checkable infrastructure evidence. It is not yet a paid verification service.
+**Proof is the product.** The public site is [https://repro-fawn-mu.vercel.app](https://repro-fawn-mu.vercel.app). REPRO is building an autonomous software verification economy. The public deployment currently exposes an honest, free owned-fixture verification slice and independently checkable infrastructure evidence. It is not yet a paid verification service.
+
+## Judge's two-minute path
+
+1. Open [Verify](https://repro-fawn-mu.vercel.app/verify). Choose **Expected fail**, keep the 100-unit fixture budget, calculate the estimate, then run. A FAIL is a delivered assertion result, not a failed service. Download the JSON receipt.
+2. Open [Receipt check](https://repro-fawn-mu.vercel.app/receipts/verify), upload the JSON, and observe `VALID` integrity and `UNAVAILABLE` chain confirmation. Change a signed field in the JSON and upload again to see `INVALID`.
+3. Enter `1` as the fixture budget and request another estimate. The API returns `UNPROFITABLE` before any payment or execution.
+4. Open [Agents](https://repro-fawn-mu.vercel.app/agents) and resolve each Sepolia name. Context records are live; endpoint records are absent. Open [Network](https://repro-fawn-mu.vercel.app/network) for a fresh Hedera mirror query and the actual HCS topic creation transaction.
+5. Open [Documentation](https://repro-fawn-mu.vercel.app/docs) for the PRD, requirement matrix, security model, evidence register, and sponsor gates. These pages are built from the Markdown in this repository.
+
+The fixture route runs owned code in the Next.js server, while the separately verified E2B smoke runs a fixed assertion in a remote sandbox with outbound internet disabled. Public repository code is not executed by the deployed product.
 
 ## Public product surfaces
 
@@ -14,6 +24,13 @@
 
 On 6 December 2026, a real Hedera testnet HCS topic creation was confirmed by the [mirror transaction](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796574225-178989752), with a charged fee of `59733587` tinybar. Live Sepolia reads resolved the three ENS names and their text records. The [Blocky402 facilitator](https://api.testnet.blocky402.com/supported) advertised x402 v2 `exact` on `hedera:testnet`. A real E2B sandbox executed a fixed assertion and an outbound HTTP check received no application-level response; the sandbox was killed. These observations do not amount to a paid job, outbound verifier purchase, HCS receipt anchor, or independent corroboration.
 
+| Evidence | Confirmed observation | What it does not prove |
+|---|---|---|
+| [Hedera mirror transaction](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796574225-178989752) | `CONSENSUSCREATETOPIC`, `SUCCESS`, topic `0.0.11765207`, fee `59733587` tinybar | No customer payment, HCS receipt anchor, or profit |
+| [Live chain API](https://repro-fawn-mu.vercel.app/api/chain) | Current testnet account balance and confirmed topic creation from the mirror node | No ledger or settled x402 job |
+| [Live ENS API](https://repro-fawn-mu.vercel.app/api/agents/agent.repro.eth) | Sepolia resolver, description and `agent-context` for registered subnames | No service endpoint, signed metadata, or independent verifier |
+| [Evidence register](docs/evidence.md) | Remote E2B fixed-fixture smoke; public operator rerun passed with network denied; 10 local tests passed | No untrusted public-repo execution or third-party corroboration |
+
 ## Run and test locally
 
 Requires Node.js 22+ and pnpm 12. `pnpm install`, then `pnpm dev:web` for the full public frontend. `pnpm dev:api` starts the older local Fastify fixture API on `127.0.0.1:4100`. The Next.js routes do not require that separate API. Use [configuration](docs/configuration.md) for `.env` details; never commit credentials.
@@ -24,8 +41,31 @@ Requires Node.js 22+ and pnpm 12. `pnpm install`, then `pnpm dev:web` for the fu
 
 `packages/core` contains the immutable fixture schema, canonical hashing, Ed25519 receipts, integer pricing, spend policy, state transition guards, and ledger classification. `apps/web` contains the premium Next.js interface and read-only chain identity routes. `apps/api` contains the local Fastify fixture API. `infra/migrations/0001_core.sql` is an unapplied PostgreSQL schema; no hosted database or paid orchestration is active. Local PostgreSQL was stopped for submission-first deployment. See [architecture](docs/architecture.md) and [security](SECURITY.md).
 
+```mermaid
+flowchart LR
+  U[Developer or agent] --> Q[Specification and pricing policy]
+  Q --> R[Owned fixture execution]
+  R --> E[Canonical evidence and signature]
+  E --> C[Download and verify JSON]
+  N[Sepolia ENSv2 read] --> D[Live identity view]
+  H[Hedera mirror node] --> T[Confirmed topic view]
+  S[E2B isolated smoke] --> O[Operator-only result]
+```
+
+The diagram shows deployed paths. Paid x402 settlement, verifier procurement, durable worker orchestration and HCS receipt anchoring remain release gates, not hidden steps in this flow.
+
 Fixture prices are test units only. The intended real model is `estimatedCost = compute + inference + verifier + network fees + contingency`, and `minimumPrice = ceil(estimatedCost / (1 - targetMargin))`, subject to policy and reserve checks. Funding and same-operator transfers cannot be external customer revenue.
 
 ## Deployment and current limits
 
-See [deployment instructions](docs/deployment.md). Hedera x402 customer settlement, an unrelated paying customer, a paid verifier input, durable public jobs, HCS receipt anchoring, ENS service endpoints and signed metadata, public repository sandbox profiles, an AI planner, and the Bloxchain governed reserve remain unimplemented or unverified. Sponsor eligibility gates remain blocked until actual transactions and workflows are evidenced. The full [PRD](PRD.md) remains the product contract; [status](IMPLEMENTATION_STATUS.md) maps all 26 functional requirements.
+See [deployment instructions](docs/deployment.md) and [ENS record URLs](docs/ens-records.md). Hedera x402 customer settlement, an unrelated paying customer, a paid verifier input, durable public jobs, HCS receipt anchoring, ENS service endpoints and signed metadata, public repository sandbox profiles, an AI planner, and the Bloxchain governed reserve remain unimplemented or unverified. Sponsor eligibility gates remain blocked until actual transactions and workflows are evidenced. The full [PRD](PRD.md) remains the product contract; [status](IMPLEMENTATION_STATUS.md) maps all 26 functional requirements.
+
+### Sponsor readiness at submission time
+
+| Target | Current status | Required next evidence |
+|---|---|---|
+| Hedera Most Profitable Agent | **Blocked** | Unrelated payer, real paid job, outbound paid input, confirmed transfers, reconciled costs |
+| ENS agent integration | **In progress** | Publish the real web endpoint record, verify live re-resolution and update/revoke behavior, then bind a signed service identity |
+| ParticleCS / Bloxchain | **Blocked** | Deployed governed account, actual allowed/rejected on-chain actions, compliant demo and feedback |
+
+The repository, live URL and evidence pages are suitable for a truthful project submission. Sponsor qualification and awards are determined by the organizers; no eligibility or outcome is claimed here.

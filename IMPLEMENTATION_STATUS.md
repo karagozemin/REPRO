@@ -43,4 +43,6 @@ A real E2B owned-fixture sandbox smoke passed and was killed. Hedera account/key
 
 ## Submission-first deployment slice
 
-Next.js now exposes fixture verification and JSON receipt checking without the separate Fastify process, live ENS records, live Hedera mirror evidence, operator-gated E2B smoke, and a Markdown-backed docs UI. `vercel.json` and `.vercelignore` are prepared. The local PostgreSQL server was stopped. Production deployment, URL verification and hosted database remain separate gates.
+Next.js now exposes fixture verification and JSON receipt checking without the separate Fastify process, live ENS records, live Hedera mirror evidence, operator-gated E2B smoke, and a Markdown-backed docs UI. `vercel.json` and `.vercelignore` are prepared. The local PostgreSQL server was stopped. Production deployment and anonymous URL/API checks passed; hosted database and paid workflow remain separate gates.
+
+Vercel production deployment `dpl_6Wr7g7f6L5atH4zse7AH75Se7keg` is READY at https://repro-fawn-mu.vercel.app/ and was checked anonymously. Deployed free fixture, live ENS read, Hedera mirror read, operator-gated E2B smoke, and docs navigation passed targeted live checks. No paid job or ENS endpoint record is claimed.

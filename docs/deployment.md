@@ -36,6 +36,10 @@ pnpm dlx vercel deploy --prod --yes
 
 The CLI prompts for values, avoiding shell history for secrets. Use `vercel env add E2B_API_KEY production --sensitive` and `vercel env add OPERATOR_AUTH_SECRET production --sensitive` only when operator rerun is desired. After changing any production environment variable, redeploy.
 
-Once deployed at `https://<actual-domain>`, the public routes are `/`, `/verify`, `/receipts/verify`, `/agents`, `/network`, and `/docs`. Machine-readable live reads are `GET /api/agents/agent.repro.eth`, `GET /api/agents/verifier.repro.eth`, `GET /api/agents/compute.repro.eth`, and `GET /api/chain`. `POST /api/sandbox/smoke` is operator-only and not a public ENS service endpoint. Do not publish `agent-endpoint[mcp]` or verifier procurement records until those services are actually deployed and identity validated.
+Deployed at `https://repro-fawn-mu.vercel.app`, the public routes are `/`, `/verify`, `/receipts/verify`, `/agents`, `/network`, and `/docs`. Machine-readable live reads are `GET /api/agents/agent.repro.eth`, `GET /api/agents/verifier.repro.eth`, `GET /api/agents/compute.repro.eth`, and `GET /api/chain`. `POST /api/sandbox/smoke` is operator-only and not a public ENS service endpoint. Do not publish `agent-endpoint[mcp]` or verifier procurement records until those services are actually deployed and identity validated.
 
 Verify from a clean browser and `curl` before reporting a live URL. The current fixture receipt page is browser-session local; the downloadable JSON can be verified independently at `/receipts/verify`.
+
+## Verified production deployment
+
+Vercel deployment `dpl_6Wr7g7f6L5atH4zse7AH75Se7keg` reached READY on 6 December 2026 and was aliased to `https://repro-fawn-mu.vercel.app`. Anonymous HTTP checks returned 200 for `/`, `/docs`, `/api/chain`, all three `/api/agents/:name` routes, and fixture capabilities. A live free fixture returned a FAIL receipt with VALID signature integrity; a tampered receipt returned INVALID; an insufficient fixture budget returned `UNPROFITABLE`; unauthenticated E2B POST returned 403; authenticated fixed E2B smoke returned PASS with denied outbound HTTP. This does not satisfy paid-job acceptance criteria.
