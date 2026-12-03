@@ -49,8 +49,10 @@ Vercel production deployment `dpl_6Wr7g7f6L5atH4zse7AH75Se7keg` is READY at http
 
 ## Persistent fixture signer — 7 December 2026
 
-An Ed25519 PKCS8 key was generated into ignored local `.env` without replacing any prior value and added to Vercel Production as a secret. The public fixture capabilities endpoint publishes its key ID and public key. Both API implementations can load the configured signer; the public verifier reports `MATCHED`, `DIFFERENT`, or `UNAVAILABLE` for key comparison separately from signature integrity. This is an operator-controlled identity, not independent verifier corroboration. The deployed result and key ID must be checked after the next production build; durable job records remain absent.
+An Ed25519 PKCS8 key was generated into ignored local `.env` without replacing any prior value and added to Vercel Production as a secret. The public fixture capabilities endpoint publishes its key ID and public key. Both API implementations can load the configured signer; the public verifier reports `MATCHED`, `DIFFERENT`, or `UNAVAILABLE` for key comparison separately from signature integrity. This is an operator-controlled identity, not independent verifier corroboration. Production capabilities matched `docs/receipt-trust-roots.json`; durable job records remain absent.
 
 ## First real receipt commitment — 7 December 2026
 
 An unpaid owned-fixture PASS receipt with hash `sha256:58dd51d1af4f65c2ae69e15c53a4561d2d3cec7318bec83e21709b87ca8dfa94` was submitted to HCS topic `0.0.11765207`. Transaction `0.0.11764517-1796647348-881137178` succeeded, sequence `1`, consensus time `1796647354.437443104`. The mirror message payload and confirmed transaction were checked by `pnpm verify-receipt evidence/owned-fixture-hcs-2026-12-07.json`, returning `VALID`, `MATCHED`, `CONFIRMED`, `NOT_CHECKED`, `NOT_CLAIMED`. This is a genuine testnet commitment to an owned fixture, not payment, independent verification or a public-repository job.
+
+Production deployment `dpl_4q4HsXBvKCYdCo6YpHdE5mew7g9R` was READY. Anonymous live API checks returned HTTP 200 for capabilities, anchored receipt verification and a fresh owned-fixture FAIL run. The anchored sample returned `VALID / MATCHED / CONFIRMED`; the fresh unanchored receipt returned `VALID / MATCHED / UNAVAILABLE`. Lint, typecheck, 12 tests and build passed before deployment.

@@ -18,4 +18,4 @@ The public app, Hedera account and HCS topic below are confirmed. No customer pa
 
 ## Public web deployment — confirmed 6 December 2026
 
-Vercel production alias: https://repro-fawn-mu.vercel.app/ (deployment `dpl_6Wr7g7f6L5atH4zse7AH75Se7keg`). Anonymous GETs to the homepage, docs, `/api/chain`, and all three ENS read endpoints returned HTTP 200. ENS `agent-endpoint[web]` has not yet been published or confirmed.
+Vercel production alias: https://repro-fawn-mu.vercel.app/ (latest verified feature deployment `dpl_4q4HsXBvKCYdCo6YpHdE5mew7g9R`). Anonymous API checks returned 200 for fixture capabilities, anchored receipt verification and a fresh FAIL receipt. The anchored sample returned `VALID / MATCHED / CONFIRMED`; the fresh receipt returned `VALID / MATCHED / UNAVAILABLE`. Earlier anonymous checks passed for homepage, docs, `/api/chain`, and three ENS read endpoints. ENS `agent-endpoint[web]` has not yet been published or confirmed.
