@@ -45,6 +45,8 @@ async function main() {
     if (extracted.exitCode !== 0) throw new Error('Isolated extraction rejected the archive.');
     const runtime = await sandbox.commands.run('node --version', { timeoutMs: 5000 });
     if (runtime.exitCode !== 0) throw new Error('Node runtime unavailable in sandbox.');
+    const network = await sandbox.commands.run('import socket\ns=socket.socket();s.settimeout(3)\ntry:\n s.connect(("1.1.1.1",80));s.sendall(b"GET / HTTP/1.1\\r\\nHost: 1.1.1.1\\r\\nConnection: close\\r\\n\\r\\n");print("NETWORK_OPEN" if s.recv(32).startswith(b"HTTP/") else "NETWORK_DENIED")\nexcept Exception: print("NETWORK_DENIED")\nfinally: s.close()', { shell: ['python3', '-c'], timeoutMs: 5000 });
+    if (network.exitCode !== 0 || network.stdout.trim() !== 'NETWORK_DENIED') throw new Error('Sandbox network policy could not be confirmed.');
     const started = performance.now();
     const outputHash = createHash('sha256'); let output = ''; let truncated = false;
     const capture = (kind: string) => (chunk: string) => {
@@ -53,7 +55,7 @@ async function main() {
       if (output.length >= 16_384) truncated = true;
     };
     const result = await sandbox.commands.run(admitted.selector, { shell: ['node', '--test'], cwd: '/tmp/repro-source', timeoutMs: 30_000, retainOutput: false, onStdout: capture('stdout'), onStderr: capture('stderr') });
-    process.stdout.write(`${JSON.stringify({ mode: 'REMOTE_PUBLIC_REPO_TEST', payment: 'NONE', affiliation: 'REPRO_EXECUTION', repository: admitted.repository, commit: admitted.commit, treeSha: admitted.treeSha, specHash: admitted.specHash, selector: admitted.selector, sandboxId: sandbox.sandboxId, networkPolicy: 'INTERNET_DISABLED', nodeVersion: runtime.stdout.trim(), archiveDigest, outputHash: `sha256:${outputHash.digest('hex')}`, outputExcerpt: output, outputTruncated: truncated, durationMs: Math.round(performance.now() - started), exitCode: result.exitCode, verdict: result.exitCode === 0 ? 'PASS' : 'FAIL' })}\n`);
+    process.stdout.write(`${JSON.stringify({ mode: 'REMOTE_PUBLIC_REPO_TEST', payment: 'NONE', affiliation: 'REPRO_EXECUTION', repository: admitted.repository, commit: admitted.commit, treeSha: admitted.treeSha, specHash: admitted.specHash, selector: admitted.selector, sandboxId: sandbox.sandboxId, networkPolicy: 'INTERNET_DISABLED', outboundHttpDenied: true, nodeVersion: runtime.stdout.trim(), archiveDigest, outputHash: `sha256:${outputHash.digest('hex')}`, outputExcerpt: output, outputTruncated: truncated, durationMs: Math.round(performance.now() - started), exitCode: result.exitCode, verdict: result.exitCode === 0 ? 'PASS' : 'FAIL' })}\n`);
   } finally { if (sandbox) await sandbox.kill(); }
 }
 void main().catch(() => { process.stderr.write('Pinned E2B run failed; no repository code was executed on the application host and no secret was logged.\n'); process.exitCode = 1; });
