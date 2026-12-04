@@ -4,7 +4,7 @@ import { canonical, digest, DomainError } from './index.ts';
 
 const sha = /^[0-9a-f]{40}$/;
 const segment = /^[A-Za-z0-9_.-]{1,100}$/;
-const requestSchema = z.object({ repository: z.string().max(250), commit: z.string().regex(sha), profile: z.literal('node-test-v1'), selector: z.literal('package-test') }).strict();
+const requestSchema = z.object({ repository: z.string().max(250), commit: z.string().regex(sha), profile: z.literal('node-builtin-test-v1'), selector: z.string().min(1).max(160).regex(/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*\.node-test\.mjs$/) }).strict();
 
 export function parseRepositoryRequest(input: unknown) {
   const value = requestSchema.safeParse(input);
@@ -17,6 +17,7 @@ export function parseRepositoryRequest(input: unknown) {
   const owner = parts[0]!;
   const name = parts[1]!.endsWith('.git') ? parts[1]!.slice(0, -4) : parts[1]!;
   if (!segment.test(name) || name === '.' || name === '..') throw new DomainError('REPO_NOT_ALLOWED', 'Repository name is invalid.');
+  if (value.data.selector.startsWith('/') || value.data.selector.split('/').some(part => part === '.' || part === '..' || part === '')) throw new DomainError('INVALID_SPEC', 'Test selector must be a repository-relative .node-test.mjs path.');
   return { owner, name, repository: `https://github.com/${owner}/${name}`, commit: value.data.commit, profile: value.data.profile, selector: value.data.selector };
 }
 
@@ -67,7 +68,7 @@ export async function admitPublicRepository(input: unknown, request: typeof fetc
     const resolved = posix.normalize(posix.join(posix.dirname(link.path), target));
     if (!tree.tree.some(item => item.path === resolved && item.type === 'blob' && item.mode !== '120000')) throw new DomainError('REPO_NOT_ALLOWED', 'Symlink target is not a regular file in the pinned tree.');
   }
-  if (bytes > 20_000_000 || !tree.tree.some(item => item.path === 'package.json' && item.type === 'blob') || !tree.tree.some(item => ['pnpm-lock.yaml', 'package-lock.json', 'yarn.lock'].includes(item.path ?? '') && item.type === 'blob')) throw new DomainError('REPO_NOT_ALLOWED', 'A small Node repository with package.json and a lockfile is required.');
+  if (bytes > 20_000_000 || !tree.tree.some(item => item.path === 'package.json' && item.type === 'blob') || !tree.tree.some(item => ['pnpm-lock.yaml', 'package-lock.json', 'yarn.lock'].includes(item.path ?? '') && item.type === 'blob') || !tree.tree.some(item => item.path === parsed.selector && item.type === 'blob' && item.mode !== '120000')) throw new DomainError('REPO_NOT_ALLOWED', 'A small Node repository with package.json, lockfile and selected test is required.');
   const spec = { repository: parsed.repository, commit: parsed.commit, treeSha: tree.sha, profile: parsed.profile, selector: parsed.selector, fileCount: tree.tree.length, sourceBytes: bytes };
   return { ...spec, specHash: digest(canonical(spec)), observedAt: new Date().toISOString(), executionEnabled: false, paymentEnabled: false, admission: 'READ_ONLY' as const };
 }

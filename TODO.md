@@ -1,0 +1,40 @@
+# REPRO implementation queue
+
+Source of truth: [PRD.md](PRD.md) v1.1. A task is done only when its acceptance evidence appears in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md). The full scope remains open.
+
+## Phase A — Safe source and execution (FR-01, FR-02, FR-08, FR-12)
+
+- [x] Read-only GitHub admission at a full commit SHA, with tree/size/symlink/submodule limits. Live API evidence in `docs/evidence.md`.
+- [ ] Constrained archive fetch to an isolated E2B microVM; never extract or execute source on the app host. Pin a predefined Node profile and exact test selector. Verify actual E2B runtime limits and no-network execution.
+- [ ] Capture bounded output, exit code, duration, environment fingerprint and artifact hashes. Add pass/fail, timeout, network-denied and malicious archive tests.
+- [ ] Connect the resulting execution to a durable job and versioned receipt. Public execution remains disabled until the hardened profile passes negative tests.
+
+## Phase B — Durable business core (FR-04–FR-07, FR-14–FR-19, FR-22, FR-25)
+
+- [ ] Supply hosted PostgreSQL `DATABASE_URL`, apply migrations and add a balanced-journal constraint. The current URL points to a stopped local server.
+- [ ] Store immutable specs, signed quotes, reservations, jobs, receipts, attempts and outbox events. Add lease/restart and duplicate-operation tests.
+- [ ] Reconcile real Hedera transfers and fees into distinct customer revenue, funding, affiliated transfers, refunds and external costs. Never show fixture units as revenue.
+- [ ] Automate HCS anchoring for paid receipts with idempotent retries and mirror-node confirmation. One **unpaid fixture** anchor is already proven.
+- [ ] Publish persistent key history and rotation; connect public receipt links to durable storage. Add audit, health and reconciliation alerts.
+
+## Phase C — Economic network (FR-03, FR-09–FR-13, FR-20–FR-21)
+
+- [ ] Implement x402 v2 Hedera 402/verify/settle using the facilitator's live supported asset and official SDK. Confirm customer-controlled payment on-chain before queuing.
+- [ ] Publish ENSv2 web/MCP endpoint records with an authorized delegated signer; verify live update/revoke and signed service identity. Endpoint publication is deferred by the operator.
+- [ ] Deploy a separate affiliated verifier with its own signing key and Hedera account; purchase a real input, validate job-bound response and classify ownership honestly.
+- [ ] Add strict typed AI planning, provider scoring, bounded fallback and deterministic signer policy. The model never approves spending.
+- [ ] Expose MCP tools and a typed client that complete the same real paid flow as the web app.
+
+## Phase D — Product, governance and acceptance (FR-18, FR-23–FR-26)
+
+- [ ] Build durable jobs, timeline, treasury, policies, receipt explorer and accessibility audit with live confirmed values only.
+- [ ] Verify Bloxchain's current supported deployments, then deploy and test a separate governed EVM reserve with actual allowed/rejected actions. Keep it distinct from Hedera treasury.
+- [ ] Obtain an unrelated customer who controls their own payer account; deliver one genuine paid job and obtain consented evidence. This is an external business dependency, never a synthetic test.
+- [ ] Run full negative/integration/E2E suite, secret scan, production deployment and sponsor acceptance gates. Update README, evidence register and submission with only confirmed outcomes.
+
+## Current external inputs
+
+- Hosted PostgreSQL URL: **missing**. Put it in ignored `.env` locally; never paste it in chat.
+- ENS delegated record signer: **missing and deferred by operator**.
+- Independent customer and external paid verifier: **not secured**. A same-operator service cannot be called independent.
+- LLM, durable artifact storage and Bloxchain credentials: **missing**. Their features remain disabled.

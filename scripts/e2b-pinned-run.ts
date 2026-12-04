@@ -1,0 +1,59 @@
+import { config } from 'dotenv';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { Sandbox } from 'e2b';
+import { admitPublicRepository } from '../packages/core/src/repository.js';
+
+config({ path: resolve(process.cwd(), '.env'), quiet: true });
+
+async function fetchArchive(owner: string, repo: string, commit: string) {
+  const api = new URL(`https://api.github.com/repos/${owner}/${repo}/tarball/${commit}`);
+  const redirect = await fetch(api, { redirect: 'manual', signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'REPRO-isolated-runner' } });
+  if (redirect.status !== 302) throw new Error('GitHub archive redirect unavailable.');
+  const location = new URL(redirect.headers.get('location') ?? '');
+  if (location.protocol !== 'https:' || location.hostname !== 'codeload.github.com' || !location.pathname.endsWith(`/${commit}`)) throw new Error('GitHub archive target is not allowed.');
+  const response = await fetch(location, { redirect: 'error', signal: AbortSignal.timeout(20_000), headers: { 'User-Agent': 'REPRO-isolated-runner' } });
+  if (!response.ok || !response.body) throw new Error('GitHub archive unavailable.');
+  const reader = response.body.getReader(); const chunks: Uint8Array[] = []; let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      total += value.byteLength;
+      if (total > 25_000_000) throw new Error('Compressed archive exceeds limit.');
+      chunks.push(value);
+    }
+  } finally { await reader.cancel().catch(() => {}); }
+  return Buffer.concat(chunks);
+}
+
+async function main() {
+  if (!process.argv.includes('--execute') || !process.argv[2]) throw new Error('Usage: pnpm run:pinned-e2b path/to/spec.json --execute');
+  if (!process.env.E2B_API_KEY) throw new Error('E2B_API_KEY is not configured.');
+  const input = JSON.parse(await readFile(process.argv[2], 'utf8')) as { repository: string; commit: string; profile: string; selector: string };
+  const admitted = await admitPublicRepository(input);
+  const path = new URL(admitted.repository).pathname.split('/');
+  const archive = await fetchArchive(path[1]!, path[2]!, admitted.commit);
+  const archiveDigest = `sha256:${createHash('sha256').update(archive).digest('hex')}`;
+  const extractor = await readFile(resolve(process.cwd(), 'scripts/sandbox-extract.py'), 'utf8');
+  let sandbox: Sandbox | undefined;
+  try {
+    sandbox = await Sandbox.create({ allowInternetAccess: false, timeoutMs: 90_000, metadata: { product: 'repro', purpose: 'pinned-public-test' }, ...(process.env.E2B_TEMPLATE_ID ? { template: process.env.E2B_TEMPLATE_ID } : {}) });
+    await sandbox.files.write('/tmp/repro-source.tar.gz', archive);
+    await sandbox.files.write('/tmp/repro-extract.py', extractor);
+    const extracted = await sandbox.commands.run('python3 /tmp/repro-extract.py', { timeoutMs: 20_000 });
+    if (extracted.exitCode !== 0) throw new Error('Isolated extraction rejected the archive.');
+    const runtime = await sandbox.commands.run('node --version', { timeoutMs: 5000 });
+    if (runtime.exitCode !== 0) throw new Error('Node runtime unavailable in sandbox.');
+    const started = performance.now();
+    const outputHash = createHash('sha256'); let output = ''; let truncated = false;
+    const capture = (kind: string) => (chunk: string) => {
+      outputHash.update(kind).update(chunk);
+      if (output.length < 16_384) output += chunk.slice(0, 16_384 - output.length);
+      if (output.length >= 16_384) truncated = true;
+    };
+    const result = await sandbox.commands.run(admitted.selector, { shell: ['node', '--test'], cwd: '/tmp/repro-source', timeoutMs: 30_000, retainOutput: false, onStdout: capture('stdout'), onStderr: capture('stderr') });
+    process.stdout.write(`${JSON.stringify({ mode: 'REMOTE_PUBLIC_REPO_TEST', payment: 'NONE', affiliation: 'REPRO_EXECUTION', repository: admitted.repository, commit: admitted.commit, treeSha: admitted.treeSha, specHash: admitted.specHash, selector: admitted.selector, sandboxId: sandbox.sandboxId, networkPolicy: 'INTERNET_DISABLED', nodeVersion: runtime.stdout.trim(), archiveDigest, outputHash: `sha256:${outputHash.digest('hex')}`, outputExcerpt: output, outputTruncated: truncated, durationMs: Math.round(performance.now() - started), exitCode: result.exitCode, verdict: result.exitCode === 0 ? 'PASS' : 'FAIL' })}\n`);
+  } finally { if (sandbox) await sandbox.kill(); }
+}
+void main().catch(() => { process.stderr.write('Pinned E2B run failed; no repository code was executed on the application host and no secret was logged.\n'); process.exitCode = 1; });
