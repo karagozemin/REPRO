@@ -11,7 +11,7 @@ Source of truth: `PRD.md` v1.1. **No PRD acceptance criterion is fully complete.
 | FR-05 | PARTIAL | API returns `UNPROFITABLE` for fixture budget; `app.test.ts` | Real high-cost provider request and payment policy test absent |
 | FR-06 | BLOCKED | Purchase route fails closed | External customer, Hedera wallet, x402 settlement and confirmed transaction absent |
 | FR-07 | PARTIAL | One quote maps to one fixture job within process; proposed SQL schema in `infra/migrations/0001_core.sql` | Migration not applied; worker lease and restart recovery absent |
-| FR-08 | PARTIAL | Operator CLI `scripts/e2b-pinned-run.ts` admitted full GitHub SHA `727a5282bdd1b669a40f9ca5916a0f8daa532cb0`, fetched bounded archive without host extraction, executed pinned PASS/FAIL Node tests in separate internet-disabled E2B microVMs, issued an operator-signed PASS receipt, and failed closed on a real remote timeout probe | Public job orchestration, reviewed runtime image digest, resource pressure tests and independent security review absent |
+| FR-08 | PARTIAL | Operator CLI `scripts/e2b-pinned-run.ts` admitted full GitHub SHA `727a5282bdd1b669a40f9ca5916a0f8daa532cb0`, fetched bounded archive without host extraction, executed pinned PASS/FAIL Node tests in separate internet-disabled E2B microVMs, issued an operator-signed PASS receipt, and failed closed on real remote timeout/output pressure probes | Public job orchestration, reviewed runtime image digest, CPU/memory/disk/process pressure tests and independent security review absent |
 | FR-09 | PARTIAL | `packages/core/src/ens.ts`, `GET /v1/agents/:name`, and `docs/deployments.md` record live Sepolia reads for all three subnames | Live records read, but endpoint records, signed metadata and service challenge absent |
 | FR-10 | BLOCKED | — | Agent account and paid provider input absent |
 | FR-11 | NOT_STARTED | — | Provider quote/result signature and replay validation absent |
@@ -76,3 +76,7 @@ Production deployment `dpl_oPk7SMTu5diX6nU79v1hTBK8T2LP` reached READY at `https
 ## Real timeout negative probe — 7 December 2026
 
 Commit `7130bb7f709d40a5aa38e695b9ade7d2d8cf2e4d` added a REPRO-owned test that sleeps for 60 seconds. The operator runner has a 30-second E2B command timeout. Running that pinned test remotely returned `TimeoutError` at `test-command` and exit status 1; see `evidence/e2b-timeout-2026-12-07.log`. The sandbox kill path completed before the runner emitted the failure. This is an operator log, not an independently verified sandbox destruction attestation. No receipt was issued for the timed-out run.
+
+## Real output pressure probe — 7 December 2026
+
+Commit `9e759fd1981666aadbcd2a173b74054b548fd5bc` added a REPRO-owned test that writes 100 KiB to stdout. The runner now aborts after 64 KiB of observed command output. A real E2B run failed closed at `test-command` with `OUTPUT_LIMIT` and exit status 1; see `evidence/e2b-output-limit-2026-12-07.log`. This is an operator log; no receipt or paid job was issued. CPU, memory, disk and process pressure controls remain unverified.

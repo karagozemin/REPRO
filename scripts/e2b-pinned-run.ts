@@ -31,6 +31,7 @@ async function fetchArchive(owner: string, repo: string, commit: string) {
 
 async function main() {
   let stage = 'admission';
+  let outputLimitExceeded = false;
   try {
   if (!process.argv.includes('--execute') || !process.argv[2]) throw new Error('Usage: pnpm run:pinned-e2b path/to/spec.json --execute');
   if (!process.env.E2B_API_KEY) throw new Error('E2B_API_KEY is not configured.');
@@ -60,7 +61,7 @@ async function main() {
     const outputHash = createHash('sha256'); let output = ''; let truncated = false; let outputBytes = 0;
     const capture = (kind: string) => (chunk: string) => {
       outputBytes += Buffer.byteLength(chunk);
-      if (outputBytes > 65_536) throw new OutputLimitError('Sandbox output exceeded the operator limit.');
+      if (outputBytes > 65_536) { outputLimitExceeded = true; throw new OutputLimitError('Sandbox output exceeded the operator limit.'); }
       outputHash.update(kind).update(chunk);
       if (output.length < 16_384) output += chunk.slice(0, 16_384 - output.length);
       if (output.length >= 16_384) truncated = true;
@@ -78,7 +79,7 @@ async function main() {
   } finally { if (sandbox) await sandbox.kill(); }
   } catch (error) {
     const kind = error && typeof error === 'object' && 'name' in error ? String(error.name) : 'unknown';
-    process.stderr.write(`Pinned E2B run failed at ${stage} (${kind}); no secret was logged.\n`);
+    process.stderr.write(`Pinned E2B run failed at ${stage} (${outputLimitExceeded ? 'OUTPUT_LIMIT' : kind}); no secret was logged.\n`);
     process.exitCode = 1;
   }
 }

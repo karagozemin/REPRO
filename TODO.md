@@ -8,7 +8,8 @@ Source of truth: [PRD.md](PRD.md) v1.1. A task is done only when its acceptance 
 - [x] Constrained archive fetch to an isolated E2B microVM; never extract or execute source on the app host. The operator CLI pins a predefined Node built-in profile and selected test; real pass/fail sandboxes reported outbound HTTP denied. Public execution remains disabled.
 - [x] Capture bounded output, exit code, duration, observed Node version and archive/output hashes. Sign the real remote PASS result and anchor its receipt hash to HCS sequence 2.
 - [x] Run a real E2B command-timeout negative test against pinned REPRO-owned code; SDK returned `TimeoutError` and the runner failed closed.
-- [ ] Add resource pressure negative tests, immutable sandbox image digest and a hardened public execution profile.
+- [x] Enforce a 64 KiB remote output limit; a real 100 KiB output probe failed closed with `OUTPUT_LIMIT`.
+- [ ] Add CPU, memory, disk and process pressure negative tests, immutable sandbox image digest and a hardened public execution profile.
 - [ ] Connect execution to a durable job. Operator receipts have `jobId: null`; public execution remains disabled until durable job and security gates pass.
 
 ## Phase B — Durable business core (FR-04–FR-07, FR-14–FR-19, FR-22, FR-25)
