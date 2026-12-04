@@ -49,12 +49,20 @@ export function price(input: CostModel, maxBudget: bigint) {
   return { estimatedCostUnits: cost.toString(), minimumPriceUnits: minimum.toString(), projectedMarginUnits: (minimum - cost).toString(), accepted: minimum <= maxBudget };
 }
 
-export type ReceiptPayload = {
+export type FixtureReceiptPayload = {
   schemaVersion: '1.0'; receiptId: string; jobId: string; mode: 'OWNED_FIXTURE';
   spec: FixtureSpec; verdict: 'PASS' | 'FAIL'; assertion: { actual: number; expected: number; matched: boolean };
   execution: { outputHash: string; environment: string; durationMs: number; exitCode: number };
   payments: { customerTx: null; inputTxs: [] }; issuedAt: string; signerKeyId: string;
 };
+export type RemoteReceiptPayload = {
+  schemaVersion: '1.0'; receiptId: string; jobId: null; mode: 'REMOTE_PUBLIC_REPO_TEST';
+  spec: { repository: string; commit: string; treeSha: string; profile: 'node-builtin-test-v1'; selector: string; specHash: string };
+  verdict: 'PASS' | 'FAIL';
+  execution: { sandboxId: string; nodeVersion: string; archiveDigest: string; outputHash: string; outboundHttpDenied: true; durationMs: number; exitCode: number };
+  payments: { customerTx: null; inputTxs: [] }; issuedAt: string; signerKeyId: string;
+};
+export type ReceiptPayload = FixtureReceiptPayload | RemoteReceiptPayload;
 export type HcsAnchor = { network: 'hedera:testnet'; topicId: string; sequenceNumber: number; transactionId: string; consensusTimestamp: string };
 export type Receipt = { payload: ReceiptPayload; payloadHash: string; signature: string; publicKey: string; anchor: HcsAnchor | null };
 

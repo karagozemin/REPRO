@@ -5,7 +5,7 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @repro/web typecheck",
-    "test": "vitest run",
+    "test": "vitest run && python3 scripts/test-sandbox-extract.py",
     "build": "tsc -p tsconfig.json && pnpm --filter @repro/web build",
     "dev:api": "tsx apps/api/src/server.ts",
     "dev:web": "pnpm --filter @repro/web dev",
@@ -13,8 +13,10 @@
     "check:prerequisites": "tsx scripts/check-prerequisites.ts",
     "smoke:e2b": "tsx scripts/e2b-smoke.ts",
     "run:pinned-e2b": "tsx scripts/e2b-pinned-run.ts",
+    "sign:remote": "tsx scripts/sign-remote-result.ts",
     "provision:hcs": "tsx scripts/provision-hcs.ts",
     "anchor:fixture": "tsx scripts/anchor-fixture-receipt.ts",
+    "anchor:receipt": "tsx scripts/anchor-fixture-receipt.ts",
     "inspect:hedera": "tsx scripts/inspect-hedera-account.ts",
     "db:migrate": "tsx scripts/migrate.ts"
   },

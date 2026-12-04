@@ -1,4 +1,4 @@
-# Implementation status — 6 December 2026
+# Implementation status — 7 December 2026
 
 Source of truth: `PRD.md` v1.1. **No PRD acceptance criterion is fully complete.** Current work is an owned-fixture engineering slice. `PARTIAL` means code exists but the specified acceptance test or external evidence has not passed. `BLOCKED` means an external prerequisite or security gate is missing.
 
@@ -11,18 +11,18 @@ Source of truth: `PRD.md` v1.1. **No PRD acceptance criterion is fully complete.
 | FR-05 | PARTIAL | API returns `UNPROFITABLE` for fixture budget; `app.test.ts` | Real high-cost provider request and payment policy test absent |
 | FR-06 | BLOCKED | Purchase route fails closed | External customer, Hedera wallet, x402 settlement and confirmed transaction absent |
 | FR-07 | PARTIAL | One quote maps to one fixture job within process; proposed SQL schema in `infra/migrations/0001_core.sql` | Migration not applied; worker lease and restart recovery absent |
-| FR-08 | PARTIAL | Fixed pass/fail assertion and output/environment digests | Ephemeral isolated runner, pinned public repo and limits absent |
+| FR-08 | PARTIAL | Operator CLI `scripts/e2b-pinned-run.ts` admitted full GitHub SHA `727a5282bdd1b669a40f9ca5916a0f8daa532cb0`, fetched bounded archive without host extraction, executed pinned PASS/FAIL Node tests in separate internet-disabled E2B microVMs, and issued an operator-signed PASS receipt; JSON evidence in `evidence/` | Public job orchestration, reviewed runtime image digest, timeout/resource tests and independent security review absent |
 | FR-09 | PARTIAL | `packages/core/src/ens.ts`, `GET /v1/agents/:name`, and `docs/deployments.md` record live Sepolia reads for all three subnames | Live records read, but endpoint records, signed metadata and service challenge absent |
 | FR-10 | BLOCKED | — | Agent account and paid provider input absent |
 | FR-11 | NOT_STARTED | — | Provider quote/result signature and replay validation absent |
 | FR-12 | PARTIAL | Fixture assertion compares expected vs actual | Multi-verifier semantic comparison and environment diff absent |
 | FR-13 | NOT_STARTED | — | Alternate verifier and bounded fallback absent |
-| FR-14 | PARTIAL | `packages/core/src/index.ts`: JCS digest, Ed25519 sign/verify; persistent production key stored in Vercel Secret and public key exposed by fixture capabilities; tamper and key-mismatch tests | Public receipts still depend on the deployment operator's key claim, lack durable historical key registry and full paid receipt schema |
-| FR-15 | PARTIAL | Real unpaid owned-fixture receipt hash submitted to topic `0.0.11765207`, sequence 1; mirror message and transaction independently checked; `packages/core/src/hcs.ts` | Automated paid-job anchoring and minimal economic events still absent |
+| FR-14 | PARTIAL | `packages/core/src/index.ts`: JCS digest, Ed25519 sign/verify; persistent production key stored in Vercel Secret; real remote PASS and FAIL results signed; tamper and key-mismatch tests | Public receipts still depend on the deployment operator's key claim, lack durable historical key registry and full paid receipt schema |
+| FR-15 | PARTIAL | Real unpaid owned-fixture receipt hash submitted to HCS sequence 1 and real operator-run E2B PASS receipt hash to sequence 2 on topic `0.0.11765207`; mirror messages and transactions checked | Automated paid-job anchoring and minimal economic events still absent |
 | FR-16 | PARTIAL | `packages/core/src/ledger.ts` separates eligible external revenue, funding, refunds, affiliated spend and actual costs; replay tests | No mirror-node reconciliation, persistent balanced journal or actual transfers |
 | FR-17 | NOT_STARTED | — | Quoted paid failure policy and real refund absent |
 | FR-18 | PARTIAL | `/network` reads live mirror-node account/topic evidence and labels revenue unreconciled | No live ledger, per-job margin, liabilities or treasury dashboard |
-| FR-19 | PARTIAL | Fixture receipt page, public JSON upload, published operator key, mirror-backed HCS check and CLI; sample in `evidence/owned-fixture-hcs-2026-12-07.json` | Durable receipt links, paid-job receipt and independent reproducibility still absent |
+| FR-19 | PARTIAL | Fixture receipt page, public JSON upload, published operator key, mirror-backed HCS check and CLI; anchored fixture and remote PASS samples in `evidence/` | Durable receipt links, paid-job receipt and independent reproducibility still absent |
 | FR-20 | NOT_STARTED | — | MCP and paid API client absent |
 | FR-21 | NOT_STARTED | — | ENS fleet management and revocation absent |
 | FR-22 | PARTIAL | `packages/core/src/policy.ts` has deterministic spend and state-transition guards with boundary tests | Not connected to durable reservations, authenticated operator policy or independent signer |
@@ -60,3 +60,13 @@ Production deployment `dpl_4q4HsXBvKCYdCo6YpHdE5mew7g9R` was READY. Anonymous li
 ## Read-only public repository admission
 
 `packages/core/src/repository.ts` and `/repositories` inspect GitHub metadata at an exact full SHA. The API constructs GitHub-only URLs, checks the returned commit and tree SHA, bounded response/tree/blob sizes, lockfile, submodules and symlink targets. It returns a canonical read-only spec hash with `executionEnabled=false` and `paymentEnabled=false`. Live read of REPRO commit `803eeb7cd36520a456c518d4774718e74277e429` resolved tree `580f4e6a79fbe23cd2b4878f5a9ffe42ebed40d2` and 109 entries. This is not a runnable public-repository job: runtime image digest, constrained source fetch, sandbox profile and durable state are still absent.
+
+## First pinned remote repository executions
+
+Operator-only `pnpm run:pinned-e2b .local/e2b-pass-spec.json --execute` and the equivalent FAIL selector tested REPRO commit `727a5282bdd1b669a40f9ca5916a0f8daa532cb0`. GitHub archive bytes were transferred to separate E2B microVMs, extracted there with regular-file-only bounds, and executed with E2B internet access disabled. `evidence/e2b-pinned-pass-2026-12-07.json` records exit 0/PASS; `evidence/e2b-pinned-fail-2026-12-07.json` records exit 1/FAIL. Both report a denied outbound HTTP check and Node `v20.9.0`. The SDK kill path ran for each sandbox. Raw result evidence is an operator observation; signed receipts were subsequently issued as documented below. Neither is a paid job or independent verification. Public untrusted-repo execution remains disabled.
+
+`pnpm test` additionally runs three Python extractor tests after 15 Vitest tests: regular-file extraction, traversal rejection and duplicate-path rejection. Lint, typecheck, tests and build passed after this phase. The E2B SDK throws `CommandExitError` for failing assertions; the runner now maps that exit to a delivered `FAIL` result rather than an infrastructure error.
+
+## Signed remote execution commitment — 7 December 2026
+
+The operator-signed PASS receipt in `evidence/remote-pass-hcs-receipt-2026-12-07.json` is bound to the actual E2B sandbox result, pinned source tree, output hash and observed Node version. Its hash `sha256:5c45b9e35717cd0ebc0d869f6cdc774e53b54cc7917506164e57b43c177f98a8` was submitted to topic `0.0.11765207` in transaction `0.0.11764517-1796660742-718699939`, sequence `2`, consensus time `1796660751.027312961`. `pnpm verify-receipt` returned `VALID / MATCHED / CONFIRMED`. The separately signed FAIL receipt is in `evidence/remote-fail-signed-receipt-2026-12-07.json`; it has no HCS anchor. Both are operator observations of REPRO-owned public test files, with `jobId: null`, no payment and no independent verifier. The signature proves what REPRO attested to; it does not independently prove the sandbox ran. Lint, typecheck, 16 Vitest tests, 3 Python extractor tests and production build passed after the HCS event extension.

@@ -5,16 +5,17 @@ Source of truth: [PRD.md](PRD.md) v1.1. A task is done only when its acceptance 
 ## Phase A — Safe source and execution (FR-01, FR-02, FR-08, FR-12)
 
 - [x] Read-only GitHub admission at a full commit SHA, with tree/size/symlink/submodule limits. Live API evidence in `docs/evidence.md`.
-- [ ] Constrained archive fetch to an isolated E2B microVM; never extract or execute source on the app host. Pin a predefined Node profile and exact test selector. Verify actual E2B runtime limits and no-network execution.
-- [ ] Capture bounded output, exit code, duration, environment fingerprint and artifact hashes. Add pass/fail, timeout, network-denied and malicious archive tests.
-- [ ] Connect the resulting execution to a durable job and versioned receipt. Public execution remains disabled until the hardened profile passes negative tests.
+- [x] Constrained archive fetch to an isolated E2B microVM; never extract or execute source on the app host. The operator CLI pins a predefined Node built-in profile and selected test; real pass/fail sandboxes reported outbound HTTP denied. Public execution remains disabled.
+- [x] Capture bounded output, exit code, duration, observed Node version and archive/output hashes. Sign the real remote PASS result and anchor its receipt hash to HCS sequence 2.
+- [ ] Add timeout and resource pressure negative tests, immutable sandbox image digest and a hardened public execution profile.
+- [ ] Connect execution to a durable job. Operator receipts have `jobId: null`; public execution remains disabled until durable job and security gates pass.
 
 ## Phase B — Durable business core (FR-04–FR-07, FR-14–FR-19, FR-22, FR-25)
 
 - [ ] Supply hosted PostgreSQL `DATABASE_URL`, apply migrations and add a balanced-journal constraint. The current URL points to a stopped local server.
 - [ ] Store immutable specs, signed quotes, reservations, jobs, receipts, attempts and outbox events. Add lease/restart and duplicate-operation tests.
 - [ ] Reconcile real Hedera transfers and fees into distinct customer revenue, funding, affiliated transfers, refunds and external costs. Never show fixture units as revenue.
-- [ ] Automate HCS anchoring for paid receipts with idempotent retries and mirror-node confirmation. One **unpaid fixture** anchor is already proven.
+- [ ] Automate HCS anchoring for paid receipts with idempotent retries and mirror-node confirmation. Two **unpaid** anchors are proven: owned fixture at sequence 1 and operator-run E2B receipt at sequence 2.
 - [ ] Publish persistent key history and rotation; connect public receipt links to durable storage. Add audit, health and reconciliation alerts.
 
 ## Phase C — Economic network (FR-03, FR-09–FR-13, FR-20–FR-21)

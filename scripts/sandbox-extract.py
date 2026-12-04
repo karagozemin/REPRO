@@ -1,9 +1,10 @@
 """Extract regular files from an admitted GitHub archive inside an E2B microVM only."""
 from pathlib import Path, PurePosixPath
 import tarfile
+import sys
 
-archive = Path('/tmp/repro-source.tar.gz')
-destination = Path('/tmp/repro-source')
+archive = Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/repro-source.tar.gz')
+destination = Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/repro-source')
 destination.mkdir(mode=0o700, exist_ok=True)
 total = 0
 seen = set()

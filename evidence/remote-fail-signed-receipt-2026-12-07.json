@@ -1,0 +1,36 @@
+{
+  "payload": {
+    "schemaVersion": "1.0",
+    "receiptId": "97ce8c69-7436-4bfa-ac5f-87cc24518e4c",
+    "jobId": null,
+    "mode": "REMOTE_PUBLIC_REPO_TEST",
+    "spec": {
+      "repository": "https://github.com/karagozemin/REPRO",
+      "commit": "727a5282bdd1b669a40f9ca5916a0f8daa532cb0",
+      "treeSha": "0f441e76c2f56ed02acc4e53650d32c2b1ffc7d0",
+      "profile": "node-builtin-test-v1",
+      "selector": "fixtures/remote-node/behavior-fail.node-test.mjs",
+      "specHash": "sha256:3983230aa6b2c337c6d5e22d326479cb34b0fe4172d7384c5e28e704bf288408"
+    },
+    "verdict": "FAIL",
+    "execution": {
+      "sandboxId": "izcsz4x13oiyjp7kf3f9e",
+      "nodeVersion": "v20.9.0",
+      "archiveDigest": "sha256:1b2728bb24c611400a3bf6195818eb396a6142f7137926e6bb98276bf33efb82",
+      "outputHash": "sha256:4beef2c35307795f20dd2ca7c89b21f200c4f151965ebcf81ae46ba8160065ee",
+      "outboundHttpDenied": true,
+      "durationMs": 337,
+      "exitCode": 1
+    },
+    "payments": {
+      "customerTx": null,
+      "inputTxs": []
+    },
+    "issuedAt": "2026-12-07T16:26:11.405Z",
+    "signerKeyId": "sha256:2148a60670da840a51304c4764f9354f260480f6cdb6222fdb6cd9a2d0066429"
+  },
+  "payloadHash": "sha256:48d332052ed34172b7968e429418929dd4313876d3a0a490546ff206f917b340",
+  "signature": "lM3zRk12X-XiS4P5cyBOu8n2qV5SLjWSSaNkSiTRrYvV9568QElK1Be6Kg6XKlg5ic5zHBZFyE2fvIkail5qDg",
+  "publicKey": "MCowBQYDK2VwAyEAXrWx1PPvfUsXyLfLJuiUvD0BD3a1QGtszPceFvBpQ2c",
+  "anchor": null
+}
