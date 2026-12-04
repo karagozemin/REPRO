@@ -4,8 +4,8 @@ Source of truth: `PRD.md` v1.1. **No PRD acceptance criterion is fully complete.
 
 | ID | Status | Actual implementation evidence | Remaining acceptance blocker |
 |---|---|---|---|
-| FR-01 | PARTIAL | `packages/core/src/index.ts`: pinned owned fixture digest and normalized spec hash | Full Git commit and runtime image digest for public repo absent |
-| FR-02 | PARTIAL | Strict fixture schema rejects extra URLs, commands and unsupported profile | Public repo admission, DNS/size checks and hardened fetch absent |
+| FR-01 | PARTIAL | Owned fixture digest plus `packages/core/src/repository.ts` read-only GitHub API admission: exact full commit SHA, tree SHA, normalized spec hash, profile and selector; live REPRO commit inspected | Runtime image digest and durable public-repo job record absent |
+| FR-02 | PARTIAL | Strict fixture schema; GitHub-only URL construction, full SHA, file/tree size caps, lockfile, symlink and submodule checks; negative tests | Hardened source fetch, dependency policy, sandbox limits and rate protection for public execution absent |
 | FR-03 | NOT_STARTED | — | Typed AI planner and model integration absent |
 | FR-04 | PARTIAL | Integer estimate and expiry in core/API | Live signed provider offers, quote signature, actual asset and reserve absent |
 | FR-05 | PARTIAL | API returns `UNPROFITABLE` for fixture budget; `app.test.ts` | Real high-cost provider request and payment policy test absent |
@@ -56,3 +56,7 @@ An Ed25519 PKCS8 key was generated into ignored local `.env` without replacing a
 An unpaid owned-fixture PASS receipt with hash `sha256:58dd51d1af4f65c2ae69e15c53a4561d2d3cec7318bec83e21709b87ca8dfa94` was submitted to HCS topic `0.0.11765207`. Transaction `0.0.11764517-1796647348-881137178` succeeded, sequence `1`, consensus time `1796647354.437443104`. The mirror message payload and confirmed transaction were checked by `pnpm verify-receipt evidence/owned-fixture-hcs-2026-12-07.json`, returning `VALID`, `MATCHED`, `CONFIRMED`, `NOT_CHECKED`, `NOT_CLAIMED`. This is a genuine testnet commitment to an owned fixture, not payment, independent verification or a public-repository job.
 
 Production deployment `dpl_4q4HsXBvKCYdCo6YpHdE5mew7g9R` was READY. Anonymous live API checks returned HTTP 200 for capabilities, anchored receipt verification and a fresh owned-fixture FAIL run. The anchored sample returned `VALID / MATCHED / CONFIRMED`; the fresh unanchored receipt returned `VALID / MATCHED / UNAVAILABLE`. Lint, typecheck, 12 tests and build passed before deployment.
+
+## Read-only public repository admission
+
+`packages/core/src/repository.ts` and `/repositories` inspect GitHub metadata at an exact full SHA. The API constructs GitHub-only URLs, checks the returned commit and tree SHA, bounded response/tree/blob sizes, lockfile, submodules and symlink targets. It returns a canonical read-only spec hash with `executionEnabled=false` and `paymentEnabled=false`. Live read of REPRO commit `803eeb7cd36520a456c518d4774718e74277e429` resolved tree `580f4e6a79fbe23cd2b4878f5a9ffe42ebed40d2` and 109 entries. This is not a runnable public-repository job: runtime image digest, constrained source fetch, sandbox profile and durable state are still absent.
