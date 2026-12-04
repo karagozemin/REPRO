@@ -12,7 +12,7 @@ Source of truth: `PRD.md` v1.1. **No PRD acceptance criterion is fully complete.
 | FR-06 | BLOCKED | Purchase route fails closed | External customer, Hedera wallet, x402 settlement and confirmed transaction absent |
 | FR-07 | PARTIAL | One quote maps to one fixture job within process; proposed SQL schema in `infra/migrations/0001_core.sql` | Migration not applied; worker lease and restart recovery absent |
 | FR-08 | PARTIAL | Operator CLI `scripts/e2b-pinned-run.ts` admitted full GitHub SHA `727a5282bdd1b669a40f9ca5916a0f8daa532cb0`, fetched bounded archive without host extraction, executed pinned PASS/FAIL Node tests in separate internet-disabled E2B microVMs, issued an operator-signed PASS receipt, and failed closed on real remote timeout/output pressure probes | Public job orchestration, reviewed runtime image digest, CPU/memory/disk/process pressure tests and independent security review absent |
-| FR-09 | PARTIAL | `packages/core/src/ens.ts`, `GET /v1/agents/:name`, and `docs/deployments.md` record live Sepolia reads for all three subnames | Live records read, but endpoint records, signed metadata and service challenge absent |
+| FR-09 | PARTIAL | `packages/core/src/ens.ts`, `GET /v1/agents/:name`, and `docs/deployments.md` record successful 6 December Sepolia reads for all three subnames; current zero resolver fails closed | On 7 December two RPC providers returned the zero resolver/no context for root and subnames; records must be restored, endpoint published, service identity verified |
 | FR-10 | BLOCKED | — | Agent account and paid provider input absent |
 | FR-11 | NOT_STARTED | — | Provider quote/result signature and replay validation absent |
 | FR-12 | PARTIAL | Fixture assertion compares expected vs actual | Multi-verifier semantic comparison and environment diff absent |
@@ -43,7 +43,7 @@ A real E2B owned-fixture sandbox smoke passed and was killed. Hedera account/key
 
 ## Submission-first deployment slice
 
-Next.js now exposes fixture verification and JSON receipt checking without the separate Fastify process, live ENS records, live Hedera mirror evidence, operator-gated E2B smoke, and a Markdown-backed docs UI. `vercel.json` and `.vercelignore` are prepared. The local PostgreSQL server was stopped. Production deployment and anonymous URL/API checks passed; hosted database and paid workflow remain separate gates.
+Next.js now exposes fixture verification and JSON receipt checking without the separate Fastify process, ENS read endpoints, live Hedera mirror evidence, operator-gated E2B smoke, and a Markdown-backed docs UI. The ENS endpoints currently fail closed because Sepolia returns the zero resolver. `vercel.json` and `.vercelignore` are prepared. The local PostgreSQL server was stopped. Production deployment and anonymous URL/API checks passed; hosted database and paid workflow remain separate gates.
 
 Vercel production deployment `dpl_6Wr7g7f6L5atH4zse7AH75Se7keg` is READY at https://repro-fawn-mu.vercel.app/ and was checked anonymously. Deployed free fixture, live ENS read, Hedera mirror read, operator-gated E2B smoke, and docs navigation passed targeted live checks. No paid job or ENS endpoint record is claimed.
 
@@ -80,3 +80,9 @@ Commit `7130bb7f709d40a5aa38e695b9ade7d2d8cf2e4d` added a REPRO-owned test that 
 ## Real output pressure probe — 7 December 2026
 
 Commit `9e759fd1981666aadbcd2a173b74054b548fd5bc` added a REPRO-owned test that writes 100 KiB to stdout. The runner now aborts after 64 KiB of observed command output. A real E2B run failed closed at `test-command` with `OUTPUT_LIMIT` and exit status 1; see `evidence/e2b-output-limit-2026-12-07.log`. This is an operator log; no receipt or paid job was issued. CPU, memory, disk and process pressure controls remain unverified.
+
+Production deployment `dpl_BGhyeDuziQKpW5MhNkdUtu9bRT7q` reached READY at `https://repro-fawn-mu.vercel.app/`. Anonymous checks returned 200 for `/docs/status` with the output limit evidence and 200 for the anchored remote receipt verification API (`VALID / MATCHED / CONFIRMED / NOT_CHECKED / NOT_CLAIMED`).
+
+## Current configuration and ENS regression — 7 December 2026
+
+The ignored local `.env` has a nonempty but syntactically invalid `DATABASE_URL`. New configuration validation reports `INVALID`, `configurationReady=false`, `connectionVerified=false`; `pnpm db:migrate` exits 1 without logging a connection string. No hosted database has been connected or migrated. Through PublicNode and Tenderly, direct Sepolia reads now return the zero resolver and null context for `repro.eth` and its three subnames. Production `/api/agents/:name` returned 503 for each. The previous 6 December ENS reads remain historical evidence only. `check:prerequisites` now treats zero address as absent. The cause of the ENS change has not been established. Lint, typecheck, 19 Vitest tests, three Python extractor tests and production build passed after this phase.

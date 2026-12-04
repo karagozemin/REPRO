@@ -1,8 +1,8 @@
-# ENSv2 record publication plan — 6 December 2026
+# ENSv2 record publication plan — updated 7 December 2026
 
-Official ENSIP-26 permits a plain-text `agent-context` and an `agent-endpoint[web]` URL for a human-facing interface. The three REPRO subnames currently resolve on Sepolia with context records. The public deployment has been anonymously checked at `https://repro-fawn-mu.vercel.app/`.
+Official ENSIP-26 permits a plain-text `agent-context` and an `agent-endpoint[web]` URL for a human-facing interface. The three REPRO subnames resolved on 6 December, but current 7 December Sepolia reads return the zero resolver and no context for the root or subnames. Restore and verify the namespace before publishing the web endpoint. The public deployment itself has been anonymously checked at `https://repro-fawn-mu.vercel.app/`.
 
-| Name | Record | Exact value to publish now | Why |
+| Name | Record | Candidate value after resolver restoration | Why |
 |---|---|---|---|
 | `agent.repro.eth` | `agent-endpoint[web]` | `https://repro-fawn-mu.vercel.app/` | Actual public REPRO web interface |
 

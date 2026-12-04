@@ -3,11 +3,12 @@ import { readFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import pg from 'pg';
+import { databaseConfigState } from '../packages/core/src/database-config.js';
 
 config({ path: resolve(process.cwd(), '.env'), quiet: true });
 
 async function main() {
-  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is missing.');
+  if (databaseConfigState(process.env.DATABASE_URL) !== 'HOSTED_CONFIGURED') throw new Error('A valid hosted PostgreSQL DATABASE_URL is required.');
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
   try {

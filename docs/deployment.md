@@ -36,7 +36,7 @@ pnpm dlx vercel deploy --prod --yes
 
 The CLI prompts for values, avoiding shell history for secrets. Use `vercel env add E2B_API_KEY production --sensitive` and `vercel env add OPERATOR_AUTH_SECRET production --sensitive` only when operator rerun is desired. After changing any production environment variable, redeploy.
 
-Deployed at `https://repro-fawn-mu.vercel.app`, the public routes are `/`, `/verify`, `/receipts/verify`, `/agents`, `/network`, and `/docs`. Machine-readable live reads are `GET /api/agents/agent.repro.eth`, `GET /api/agents/verifier.repro.eth`, `GET /api/agents/compute.repro.eth`, and `GET /api/chain`. `POST /api/sandbox/smoke` is operator-only and not a public ENS service endpoint. Do not publish `agent-endpoint[mcp]` or verifier procurement records until those services are actually deployed and identity validated.
+Deployed at `https://repro-fawn-mu.vercel.app`, the public routes are `/`, `/verify`, `/receipts/verify`, `/agents`, `/network`, and `/docs`. Machine-readable reads are `GET /api/agents/agent.repro.eth`, `GET /api/agents/verifier.repro.eth`, `GET /api/agents/compute.repro.eth`, and `GET /api/chain`. As of 7 December, the ENS routes correctly return 503 because Sepolia currently returns the zero resolver and absent context. `POST /api/sandbox/smoke` is operator-only and not a public ENS service endpoint. Do not publish `agent-endpoint[mcp]` or verifier procurement records until those services are actually deployed and identity validated.
 
 Verify from a clean browser and `curl` before reporting a live URL. The current fixture receipt page is browser-session local; the downloadable JSON can be verified independently at `/receipts/verify`.
 

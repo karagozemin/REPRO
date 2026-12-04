@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { createPublicClient, http } from 'viem';
 import { sepolia } from 'viem/chains';
 import { normalize } from 'viem/ens';
+import { databaseConfigState } from '../packages/core/src/database-config.js';
+import { isUsableEnsResolver } from '../packages/core/src/ens.js';
 
 config({ path: resolve(process.cwd(), '.env'), quiet: true });
 
@@ -11,10 +13,11 @@ const requiredForE2B = ['E2B_API_KEY'] as const;
 const requiredForPaidJobs = ['DATABASE_URL', 'RECEIPT_SIGNING_PRIVATE_KEY'] as const;
 const requiredForAffiliatedVerifier = ['HEDERA_VERIFIER_ACCOUNT_ID', 'HEDERA_VERIFIER_PRIVATE_KEY', 'HEDERA_VERIFIER_KEY_TYPE', 'VERIFIER_SIGNING_PRIVATE_KEY'] as const;
 const missing = (names: readonly string[]) => names.filter(name => !process.env[name]);
+const database = databaseConfigState(process.env.DATABASE_URL);
 const result = {
   hederaProvisioning: { ready: missing(requiredForHedera).length === 0, missing: missing(requiredForHedera) },
   e2bExecution: { ready: missing(requiredForE2B).length === 0, missing: missing(requiredForE2B) },
-  paidJobInfrastructure: { ready: missing(requiredForPaidJobs).length === 0, missing: missing(requiredForPaidJobs) },
+  paidJobInfrastructure: { configurationReady: missing(requiredForPaidJobs).length === 0 && database === 'HOSTED_CONFIGURED', missing: missing(requiredForPaidJobs), database, connectionVerified: false },
   affiliatedVerifier: { ready: missing(requiredForAffiliatedVerifier).length === 0, missing: missing(requiredForAffiliatedVerifier) },
   ensRecords: [] as Array<{ name: string; resolverPresent: boolean; contextPresent: boolean; webEndpointPresent: boolean; mcpEndpointPresent: boolean; error?: string }>,
   facilitator: { hederaTestnetExactV2: false, error: undefined as string | undefined },
@@ -30,7 +33,7 @@ async function main() {
       try {
         const resolver = await client.getEnsResolver({ name });
         const [context, web, mcp] = await Promise.all(['agent-context', 'agent-endpoint[web]', 'agent-endpoint[mcp]'].map(key => client.getEnsText({ name, key })));
-        result.ensRecords.push({ name, resolverPresent: !!resolver, contextPresent: !!context, webEndpointPresent: !!web, mcpEndpointPresent: !!mcp });
+        result.ensRecords.push({ name, resolverPresent: isUsableEnsResolver(resolver), contextPresent: !!context, webEndpointPresent: !!web, mcpEndpointPresent: !!mcp });
       } catch { result.ensRecords.push({ name, resolverPresent: false, contextPresent: false, webEndpointPresent: false, mcpEndpointPresent: false, error: 'resolution failed' }); }
     }
   }
