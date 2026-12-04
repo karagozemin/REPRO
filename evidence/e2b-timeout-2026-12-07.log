@@ -1,0 +1,3 @@
+$ tsx scripts/e2b-pinned-run.ts .local/e2b-timeout-spec.json --execute
+Pinned E2B run failed at test-command (TimeoutError); no secret was logged.
+[ELIFECYCLE] Command failed with exit code 1.
