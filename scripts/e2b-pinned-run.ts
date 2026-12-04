@@ -7,6 +7,8 @@ import { admitPublicRepository } from '../packages/core/src/repository.js';
 
 config({ path: resolve(process.cwd(), '.env'), quiet: true });
 
+class OutputLimitError extends Error {}
+
 async function fetchArchive(owner: string, repo: string, commit: string) {
   const api = new URL(`https://api.github.com/repos/${owner}/${repo}/tarball/${commit}`);
   const redirect = await fetch(api, { redirect: 'manual', signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'REPRO-isolated-runner' } });
@@ -55,8 +57,10 @@ async function main() {
     const network = await sandbox.commands.run('import socket\ns=socket.socket();s.settimeout(3)\ntry:\n s.connect(("1.1.1.1",80));s.sendall(b"GET / HTTP/1.1\\r\\nHost: 1.1.1.1\\r\\nConnection: close\\r\\n\\r\\n");print("NETWORK_OPEN" if s.recv(32).startswith(b"HTTP/") else "NETWORK_DENIED")\nexcept Exception: print("NETWORK_DENIED")\nfinally: s.close()', { shell: ['python3', '-c'], timeoutMs: 5000 });
     if (network.exitCode !== 0 || network.stdout.trim() !== 'NETWORK_DENIED') throw new Error('Sandbox network policy could not be confirmed.');
     const started = performance.now();
-    const outputHash = createHash('sha256'); let output = ''; let truncated = false;
+    const outputHash = createHash('sha256'); let output = ''; let truncated = false; let outputBytes = 0;
     const capture = (kind: string) => (chunk: string) => {
+      outputBytes += Buffer.byteLength(chunk);
+      if (outputBytes > 65_536) throw new OutputLimitError('Sandbox output exceeded the operator limit.');
       outputHash.update(kind).update(chunk);
       if (output.length < 16_384) output += chunk.slice(0, 16_384 - output.length);
       if (output.length >= 16_384) truncated = true;
