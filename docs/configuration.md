@@ -10,7 +10,7 @@ The local configuration file is `/Users/eminkaragoz/Desktop/projects/REPRO/.env`
 | `HEDERA_AGENT_PRIVATE_KEY` | Hedera signing | Your existing HEX key; do not paste in chat |
 | `HEDERA_AGENT_KEY_TYPE` | Correct key parsing | `ECDSA` or `ED25519`, matching the account key |
 | `E2B_API_KEY` | Remote sandbox smoke and execution | Your E2B secret key |
-| `DATABASE_URL` | Durable paid-job state and reconciled ledger | Valid hosted `postgresql://user:password@host/database` connection string with least-privilege app credentials; current local value fails syntax validation |
+| `DATABASE_URL` | Durable paid-job state and reconciled ledger | Valid hosted `postgresql://user:password@host/database` connection string with least-privilege app credentials; configured locally and connected on 7 December |
 
 The private-key type is essential: HEX encoding alone does not identify ECDSA versus Ed25519. The HCS topic creation script refuses to send a transaction if its derived public key does not match the on-chain account key. Topic `0.0.11765207` was confirmed on testnet; do not create another topic for this deployment.
 
@@ -29,7 +29,7 @@ The private-key type is essential: HEX encoding alone does not identify ECDSA ve
 
 `HEDERA_HCS_TOPIC_ID=0.0.11765207` is a real confirmed topic. The creation script refuses duplicate creation while this ID is configured.
 
-`pnpm check:prerequisites` reports `paidJobInfrastructure.database` as `MISSING`, `INVALID`, `LOCAL_ONLY` or `HOSTED_CONFIGURED` without printing the URL. `HOSTED_CONFIGURED` checks syntax and nonlocal host only; it does not prove connectivity or migration success. `pnpm db:migrate` refuses any other state. The current ignored `.env` returns `INVALID` as of 7 December 2026.
+`pnpm check:prerequisites` reports `paidJobInfrastructure.database` as `MISSING`, `INVALID`, `LOCAL_ONLY` or `HOSTED_CONFIGURED` without printing the URL. `HOSTED_CONFIGURED` checks syntax and nonlocal host only; it does not prove connectivity or migration success. `pnpm db:migrate` refuses any other state. On 7 December, the operator supplied a hosted URL and both migrations applied. `pnpm test:db` checks the balanced journal with rolled-back transactions; no test postings persist.
 
 ## Already populated public values
 

@@ -14,7 +14,7 @@ Source of truth: [PRD.md](PRD.md) v1.1. A task is done only when its acceptance 
 
 ## Phase B — Durable business core (FR-04–FR-07, FR-14–FR-19, FR-22, FR-25)
 
-- [ ] Supply a valid hosted PostgreSQL `DATABASE_URL`, apply migrations and add a balanced-journal constraint. The current local value is syntactically invalid; configuration now fails closed.
+- [x] Configure hosted PostgreSQL 18, apply `0001`/`0002` migrations and test balanced, unbalanced and sealed journal batches with rollback. No test postings persisted.
 - [ ] Store immutable specs, signed quotes, reservations, jobs, receipts, attempts and outbox events. Add lease/restart and duplicate-operation tests.
 - [ ] Reconcile real Hedera transfers and fees into distinct customer revenue, funding, affiliated transfers, refunds and external costs. Never show fixture units as revenue.
 - [ ] Automate HCS anchoring for paid receipts with idempotent retries and mirror-node confirmation. Two **unpaid** anchors are proven: owned fixture at sequence 1 and operator-run E2B receipt at sequence 2.
@@ -25,7 +25,7 @@ Source of truth: [PRD.md](PRD.md) v1.1. A task is done only when its acceptance 
 - [ ] Implement x402 v2 Hedera 402/verify/settle using the facilitator's live supported asset and official SDK. Confirm customer-controlled payment on-chain before queuing.
 - [ ] Restore live ENSv2 root/subname resolution, then publish web/MCP endpoint records with an authorized delegated signer; verify update/revoke and signed service identity. Current Sepolia reads return the zero resolver; endpoint publication was deferred by the operator.
 - [ ] Deploy a separate affiliated verifier with its own signing key and Hedera account; purchase a real input, validate job-bound response and classify ownership honestly.
-- [ ] Add strict typed AI planning, provider scoring, bounded fallback and deterministic signer policy. The model never approves spending.
+- [ ] Connect the strict typed planning proposal boundary to a real model, provider scoring, bounded fallback and deterministic signer policy. Injected authority, altered selector and excess resources already fail closed in core tests; the model never approves spending.
 - [ ] Expose MCP tools and a typed client that complete the same real paid flow as the web app.
 
 ## Phase D — Product, governance and acceptance (FR-18, FR-23–FR-26)
@@ -37,7 +37,7 @@ Source of truth: [PRD.md](PRD.md) v1.1. A task is done only when its acceptance 
 
 ## Current external inputs
 
-- Hosted PostgreSQL URL: **not validly configured**. Put a valid hosted URL in ignored `.env` locally; never paste it in chat.
+- Hosted PostgreSQL URL: **configured locally and connection verified**. It remains only in ignored `.env`; Vercel public routes do not use it yet.
 - ENS records: **currently unavailable on Sepolia**; root and subnames return the zero resolver. Authorized operator must diagnose/restore them. Delegated record signer is still missing and endpoint publication was deferred.
 - Independent customer and external paid verifier: **not secured**. A same-operator service cannot be called independent.
 - LLM, durable artifact storage and Bloxchain credentials: **missing**. Their features remain disabled.

@@ -34,17 +34,17 @@ On 6 December 2026, a real Hedera testnet HCS topic creation was confirmed by th
 | [HCS remote execution message](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/2) | Signed operator-run E2B PASS receipt hash confirmed at sequence 2; CLI returns `VALID`, `MATCHED`, `CONFIRMED` | No paid customer, durable job, independent verifier or actual revenue |
 | [Live chain API](https://repro-fawn-mu.vercel.app/api/chain) | Current testnet account balance and confirmed topic creation from the mirror node | No ledger or settled x402 job |
 | [Live ENS API](https://repro-fawn-mu.vercel.app/api/agents/agent.repro.eth) | Fail-closed 503 on 7 December: zero resolver/no context; historical records documented separately | No currently usable service endpoint, signed metadata, or independent verifier |
-| [Evidence register](docs/evidence.md) | Remote E2B smoke and pinned owned-repository PASS/FAIL runs; 19 Vitest and 3 Python tests passed | Public execution and third-party corroboration remain disabled |
+| [Evidence register](docs/evidence.md) | Remote E2B smoke and pinned owned-repository PASS/FAIL runs; 21 Vitest and 3 Python tests passed | Public execution and third-party corroboration remain disabled |
 
 ## Run and test locally
 
 Requires Node.js 22+, pnpm 12 and Python 3 for the archive extractor test. `pnpm install`, then `pnpm dev:web` for the full public frontend. `pnpm dev:api` starts the older local Fastify fixture API on `127.0.0.1:4100`. The Next.js routes do not require that separate API. Use [configuration](docs/configuration.md) for `.env` details; never commit credentials.
 
-`pnpm lint && pnpm typecheck && pnpm test && pnpm build` is the quality gate. `pnpm check:prerequisites` performs safe, read-only ENS and facilitator checks without printing secrets. `pnpm inspect:hedera` validates the configured account key against the mirror node without exposing it. `pnpm smoke:e2b` creates and kills a real remote sandbox; it can incur provider usage. `pnpm provision:hcs --create` is transaction-capable and should not be rerun while a topic ID is configured.
+`pnpm lint && pnpm typecheck && pnpm test && pnpm build` is the quality gate; `pnpm test:db` checks the hosted journal inside rolled-back transactions. `pnpm check:prerequisites` performs safe, read-only ENS and facilitator checks without printing secrets. `pnpm inspect:hedera` validates the configured account key against the mirror node without exposing it. `pnpm smoke:e2b` creates and kills a real remote sandbox; it can incur provider usage. `pnpm provision:hcs --create` is transaction-capable and should not be rerun while a topic ID is configured.
 
 ## Architecture and economics
 
-`packages/core` contains the immutable fixture schema, canonical hashing, Ed25519 receipts, integer pricing, spend policy, state transition guards, and ledger classification. `apps/web` contains the premium Next.js interface and read-only chain identity routes. `apps/api` contains the local Fastify fixture API. `infra/migrations/0001_core.sql` is an unapplied PostgreSQL schema; no hosted database or paid orchestration is active. Local PostgreSQL was stopped for submission-first deployment. See [architecture](docs/architecture.md) and [security](SECURITY.md).
+`packages/core` contains the immutable fixture schema, canonical hashing, Ed25519 receipts, integer pricing, typed plan validation, spend policy, state transition guards, and ledger classification. `apps/web` contains the premium Next.js interface and read-only chain identity routes. `apps/api` contains the local Fastify fixture API. `infra/migrations/0001_core.sql` and `0002_balanced_journal.sql` are applied to a hosted PostgreSQL 18 database; no paid orchestration or customer records are active. Local PostgreSQL remains stopped. See [architecture](docs/architecture.md) and [security](SECURITY.md).
 
 ```mermaid
 flowchart LR
@@ -63,7 +63,7 @@ Fixture prices are test units only. The intended real model is `estimatedCost = 
 
 ## Deployment and current limits
 
-See [deployment instructions](docs/deployment.md) and [ENS record URLs](docs/ens-records.md). Hedera x402 customer settlement, an unrelated paying customer, a paid verifier input, durable public jobs, automated paid-job HCS receipt anchoring, ENS service endpoints and signed metadata, public repository sandbox profiles, an AI planner, and the Bloxchain governed reserve remain unimplemented or unverified. Sponsor eligibility gates remain blocked until actual transactions and workflows are evidenced. The full [PRD](PRD.md) remains the product contract; [status](IMPLEMENTATION_STATUS.md) maps all 26 functional requirements.
+See [deployment instructions](docs/deployment.md) and [ENS record URLs](docs/ens-records.md). Hedera x402 customer settlement, an unrelated paying customer, a paid verifier input, durable public jobs, automated paid-job HCS receipt anchoring, ENS service endpoints and signed metadata, public repository sandbox profiles, a model-backed AI planner, and the Bloxchain governed reserve remain unimplemented or unverified. Sponsor eligibility gates remain blocked until actual transactions and workflows are evidenced. The full [PRD](PRD.md) remains the product contract; [status](IMPLEMENTATION_STATUS.md) maps all 26 functional requirements.
 
 ### Sponsor readiness at submission time
 
