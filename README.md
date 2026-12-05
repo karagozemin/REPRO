@@ -14,7 +14,7 @@ The [public deployment](https://repro-fawn-mu.vercel.app) already lets anyone ru
 
 A coding agent can say that a patch fixes a bug. REPRO asks a narrower, testable question: **at this commit, under this declared profile, does this assertion pass?** The full product will price the work, decline uneconomic requests, accept a customer payment, execute the pinned revision in isolation, purchase a second verification input, compare results, sign a receipt, anchor its digest to Hedera Consensus Service (HCS), and reconcile real costs and revenue. The agent's financial authority is constrained by deterministic policy rather than by model output.
 
-The present release proves several components of that loop without pretending the missing economic legs have occurred:
+The present release proves several components of that loop without pretending the missing economic legs have occurred. It also has a strict, job-bound provider quote/result signature validator and append-only PostgreSQL replay claims; those guards have test evidence but have not processed a live verifier response.
 
 | Capability | What works now | Release boundary |
 |---|---|---|
@@ -91,7 +91,7 @@ Solid arrows show implemented interactions, though the operator CLI path is **no
 apps/web             Next.js public UI, routes and generated docs
 apps/api             Local Fastify owned-fixture API and receipt CLI
 packages/core        Domain rules, admission, ENS, x402, evidence, HCS, policy and treasury
-infra/migrations     Hosted PostgreSQL schema, balanced journal and fenced leases
+infra/migrations     Hosted PostgreSQL schema, balanced journal, fenced leases and provider replay claims
 scripts              Read-only probes, E2B operator run, migrations and evidence tools
 evidence             Published operator observations, signed receipts and negative probes
 docs                 Architecture, deployment, security-linked evidence and sponsor status

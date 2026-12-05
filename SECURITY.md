@@ -20,7 +20,7 @@ The Hedera payment private key is local and is **not** uploaded to Vercel or E2B
 
 ## Storage and operational controls
 
-Hosted PostgreSQL contains applied `0001`–`0003` migrations for specs, quotes, jobs, transfers, reservations, receipts, audit/outbox events, a balanced finalized journal and fenced job leases. Rollback-only tests exercise journal integrity and stale-worker rejection. The production treasury API reads a repeatable-read, read-only snapshot. It currently reports empty financial/job aggregates and `NOT_IMPLEMENTED` for reconciliation. A deployed worker, independent payment signer, policy UI, chain reconciliation alerts and durable public receipt publication are still missing.
+Hosted PostgreSQL contains applied `0001`–`0004` migrations for specs, quotes, jobs, transfers, reservations, receipts, audit/outbox events, a balanced finalized journal, fenced job leases and append-only provider-result replay claims. Rollback-only tests exercise journal integrity, stale-worker rejection and replay denial. The production treasury API reads a repeatable-read, read-only snapshot. It currently reports empty financial/job aggregates and `NOT_IMPLEMENTED` for reconciliation. A deployed worker, independent payment signer, policy UI, chain reconciliation alerts and durable public receipt publication are still missing. The provider signature validator has negative tests but has not yet accepted an actual service result.
 
 Secret-bearing `.env` files, `.local`, private keys and Vercel state are Git-ignored. Never paste keys or payment authorization payloads into issues, logs, screenshots or receipts. Public HCS messages contain only minimal receipt-hash commitments, not source code, private customer data or raw logs.
 
