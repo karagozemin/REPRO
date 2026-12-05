@@ -19,7 +19,7 @@ HEDERA_HCS_CREATE_TX_ID=0.0.11764517-1796574225-178989752
 HEDERA_MIRROR_NODE_URL=https://testnet.mirrornode.hedera.com
 ```
 
-Optional operator-only E2B rerun requires `E2B_API_KEY` and a long random `OPERATOR_AUTH_SECRET` set as sensitive Production variables. They are server-only. Do not expose them with `NEXT_PUBLIC_`. No `DATABASE_URL` is needed for the current read-only/fixture deployment. A hosted PostgreSQL URL is required before any paid job or durable public receipt is enabled; never use the stopped local socket URL in Vercel.
+Operator-only E2B rerun requires `E2B_API_KEY` and a long random `OPERATOR_AUTH_SECRET` set as sensitive Production variables. The operator-only treasury view additionally needs a hosted PostgreSQL `DATABASE_URL`, now configured as a Production Secret. These are server-only; do not expose them with `NEXT_PUBLIC_`. The public fixture and receipt explorer do not require the database. Paid jobs still require authorization, payment and reconciliation work; never use the stopped local PostgreSQL socket URL in Vercel.
 
 ## CLI commands
 
@@ -34,11 +34,11 @@ pnpm dlx vercel env add ENS_RPC_URL production
 pnpm dlx vercel deploy --prod --yes
 ```
 
-The CLI prompts for values, avoiding shell history for secrets. Use `vercel env add E2B_API_KEY production --sensitive` and `vercel env add OPERATOR_AUTH_SECRET production --sensitive` only when operator rerun is desired. After changing any production environment variable, redeploy.
+The CLI prompts for values, avoiding shell history for secrets. Use `vercel env add E2B_API_KEY production --sensitive`, `vercel env add OPERATOR_AUTH_SECRET production --sensitive`, and `vercel env add DATABASE_URL production --sensitive` when enabling the corresponding operator features. After changing any production environment variable, redeploy.
 
-Deployed at `https://repro-fawn-mu.vercel.app`, the public routes are `/`, `/verify`, `/receipts`, `/receipts/verify`, `/agents`, `/network`, and `/docs`. Machine-readable reads are `GET /api/agents/repro.eth`, `GET /api/agents/agent.repro.eth`, `GET /api/agents/verifier.repro.eth`, `GET /api/agents/compute.repro.eth`, `GET /api/public-receipts`, `GET /api/public-receipts/:id`, and `GET /api/chain`. The 7 December canonical proxy upgrade changed the registry root and caused the old deployment's ENS routes to return 503. Deployment `dpl_DNFui2D4eud82q23iVrmeJkYjToh` is READY and anonymous GETs to all four ENS endpoints returned 200. The updated implementation verifies and reads the original ENSv2 deployment directly when the proxy root differs. `POST /api/sandbox/smoke` is operator-only and not a public ENS service endpoint. Do not publish `agent-endpoint[mcp]` or verifier procurement records until those services are actually deployed and identity validated.
+Deployed at `https://repro-fawn-mu.vercel.app`, the public routes are `/`, `/verify`, `/receipts`, `/receipts/verify`, `/agents`, `/network`, `/treasury`, and `/docs`. Machine-readable reads are `GET /api/agents/repro.eth`, `GET /api/agents/agent.repro.eth`, `GET /api/agents/verifier.repro.eth`, `GET /api/agents/compute.repro.eth`, `GET /api/public-receipts`, `GET /api/public-receipts/:id`, and `GET /api/chain`. The 7 December canonical proxy upgrade changed the registry root and caused the old deployment's ENS routes to return 503. Deployment `dpl_DNFui2D4eud82q23iVrmeJkYjToh` is READY and anonymous GETs to all four ENS endpoints returned 200. The updated implementation verifies and reads the original ENSv2 deployment directly when the proxy root differs. `POST /api/sandbox/smoke` and `GET /api/treasury/summary` are operator-only and not public ENS service endpoints. Do not publish `agent-endpoint[mcp]` or verifier procurement records until those services are actually deployed and identity validated.
 
-Verify from a clean browser and `curl` before reporting a live URL. New free fixture receipts remain browser-session local; the two previously published HCS-anchored receipts have stable public pages under `/receipts/:id`. Downloaded JSON can also be verified independently at `/receipts/verify`.
+Verify from a clean browser and `curl` before reporting a live URL. `GET /api/treasury/summary` requires `Authorization: Bearer <operator token>` and returns only hosted records; it is not a public balance endpoint. New free fixture receipts remain browser-session local; the two previously published HCS-anchored receipts have stable public pages under `/receipts/:id`. Downloaded JSON can also be verified independently at `/receipts/verify`.
 
 ## Verified production deployment
 
