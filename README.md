@@ -33,7 +33,7 @@ On 6 December 2026, a real Hedera testnet HCS topic creation was confirmed by th
 | [HCS fixture message](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/1) | Signed owned-fixture receipt hash confirmed at sequence 1; CLI returns `VALID`, `MATCHED`, `CONFIRMED` | No paid customer, independent verifier or actual revenue |
 | [HCS remote execution message](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/2) | Signed operator-run E2B PASS receipt hash confirmed at sequence 2; CLI returns `VALID`, `MATCHED`, `CONFIRMED` | No paid customer, durable job, independent verifier or actual revenue |
 | [Live chain API](https://repro-fawn-mu.vercel.app/api/chain) | Current testnet account balance and confirmed topic creation from the mirror node | No ledger or settled x402 job |
-| [Live ENS API](https://repro-fawn-mu.vercel.app/api/agents/agent.repro.eth) | Original namespace and records verified through the official ENSv2 implementation; production redeployment pending | No endpoint record, signed service metadata, or independent verifier |
+| [Live ENS API](https://repro-fawn-mu.vercel.app/api/agents/agent.repro.eth) | Anonymous production checks returned 200 for root and three subnames after deployment `dpl_DNFui2D4eud82q23iVrmeJkYjToh`; original records read through the official ENSv2 implementation | Canonical proxy still uses a different root; no endpoint record, signed service metadata, or independent verifier |
 | [Evidence register](docs/evidence.md) | Remote E2B smoke and pinned owned-repository PASS/FAIL runs; 23 Vitest and 3 Python tests passed | Public execution and third-party corroboration remain disabled |
 
 ## Run and test locally
