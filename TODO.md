@@ -23,7 +23,8 @@ Source of truth: [PRD.md](PRD.md) v1.1. A task is done only when its acceptance 
 
 ## Phase C — Economic network (FR-03, FR-09–FR-13, FR-20–FR-21)
 
-- [ ] Implement x402 v2 Hedera 402/verify/settle using the facilitator's live supported asset and official SDK. Confirm customer-controlled payment on-chain before queuing.
+- [x] Read the official x402/Blocky402 protocol docs and discover Hedera testnet v2 `exact` plus fee payer from a fresh bounded `/supported` response; reject unsupported/malformed responses.
+- [ ] Implement x402 v2 Hedera 402/verify/settle using the official SDK, durable idempotency and mirror reconciliation. Confirm customer-controlled payment on-chain before queuing; no customer payment has been accepted.
 - [ ] Restore live ENSv2 root/subname resolution, then publish web/MCP endpoint records with an authorized delegated signer; verify update/revoke and signed service identity. Current Sepolia reads return the zero resolver; endpoint publication was deferred by the operator.
 - [ ] Deploy a separate affiliated verifier with its own signing key and Hedera account; purchase a real input, validate job-bound response and classify ownership honestly.
 - [ ] Connect the strict typed planning proposal boundary to a real model, provider scoring, bounded fallback and deterministic signer policy. Injected authority, altered selector and excess resources already fail closed in core tests; the model never approves spending.

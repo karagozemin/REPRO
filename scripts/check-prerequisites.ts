@@ -5,6 +5,7 @@ import { sepolia } from 'viem/chains';
 import { normalize } from 'viem/ens';
 import { databaseConfigState } from '../packages/core/src/database-config.js';
 import { isUsableEnsResolver } from '../packages/core/src/ens.js';
+import { discoverHederaFacilitatorTerms } from '../packages/core/src/x402.js';
 
 config({ path: resolve(process.cwd(), '.env'), quiet: true });
 
@@ -20,7 +21,7 @@ const result = {
   paidJobInfrastructure: { configurationReady: missing(requiredForPaidJobs).length === 0 && database === 'HOSTED_CONFIGURED', missing: missing(requiredForPaidJobs), database, connectionVerified: false },
   affiliatedVerifier: { ready: missing(requiredForAffiliatedVerifier).length === 0, missing: missing(requiredForAffiliatedVerifier) },
   ensRecords: [] as Array<{ name: string; resolverPresent: boolean; contextPresent: boolean; webEndpointPresent: boolean; mcpEndpointPresent: boolean; error?: string }>,
-  facilitator: { hederaTestnetExactV2: false, error: undefined as string | undefined },
+  facilitator: { hederaTestnetExactV2: false, feePayerPresent: false, error: undefined as string | undefined },
 };
 
 async function main() {
@@ -38,11 +39,9 @@ async function main() {
     }
   }
   try {
-    const url = new URL('/supported', process.env.X402_FACILITATOR_URL);
-    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw new Error('Facilitator unavailable');
-    const data = await response.json() as { kinds?: Array<{ network?: string; scheme?: string; x402Version?: number }> };
-    result.facilitator.hederaTestnetExactV2 = !!data.kinds?.some(kind => kind.network === 'hedera:testnet' && kind.scheme === 'exact' && kind.x402Version === 2);
+    const terms = await discoverHederaFacilitatorTerms(process.env.X402_FACILITATOR_URL ?? '');
+    result.facilitator.hederaTestnetExactV2 = terms.x402Version === 2;
+    result.facilitator.feePayerPresent = !!terms.feePayer;
   } catch { result.facilitator.error = 'supported endpoint unavailable'; }
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 }

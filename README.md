@@ -34,7 +34,7 @@ On 6 December 2026, a real Hedera testnet HCS topic creation was confirmed by th
 | [HCS remote execution message](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/2) | Signed operator-run E2B PASS receipt hash confirmed at sequence 2; CLI returns `VALID`, `MATCHED`, `CONFIRMED` | No paid customer, durable job, independent verifier or actual revenue |
 | [Live chain API](https://repro-fawn-mu.vercel.app/api/chain) | Current testnet account balance and confirmed topic creation from the mirror node | No ledger or settled x402 job |
 | [Live ENS API](https://repro-fawn-mu.vercel.app/api/agents/agent.repro.eth) | Fail-closed 503 on 7 December: zero resolver/no context; historical records documented separately | No currently usable service endpoint, signed metadata, or independent verifier |
-| [Evidence register](docs/evidence.md) | Remote E2B smoke and pinned owned-repository PASS/FAIL runs; 21 Vitest and 3 Python tests passed | Public execution and third-party corroboration remain disabled |
+| [Evidence register](docs/evidence.md) | Remote E2B smoke and pinned owned-repository PASS/FAIL runs; 23 Vitest and 3 Python tests passed | Public execution and third-party corroboration remain disabled |
 
 ## Run and test locally
 
@@ -44,7 +44,7 @@ Requires Node.js 22+, pnpm 12 and Python 3 for the archive extractor test. `pnpm
 
 ## Architecture and economics
 
-`packages/core` contains the immutable fixture schema, canonical hashing, Ed25519 receipts, integer pricing, typed plan validation, spend policy, state transition guards, ledger classification, and fenced worker lease logic. `apps/web` contains the premium Next.js interface and read-only chain identity routes. `apps/api` contains the local Fastify fixture API. `infra/migrations/0001`–`0003` are applied to hosted PostgreSQL 18; journal balance and lease/recovery paths passed rollback-only tests. No paid orchestration or customer records are active. Local PostgreSQL remains stopped. See [architecture](docs/architecture.md) and [security](SECURITY.md).
+`packages/core` contains the immutable fixture schema, canonical hashing, Ed25519 receipts, integer pricing, typed plan validation, x402 support discovery, spend policy, state transition guards, ledger classification, and fenced worker lease logic. `apps/web` contains the premium Next.js interface and read-only chain identity routes. `apps/api` contains the local Fastify fixture API. `infra/migrations/0001`–`0003` are applied to hosted PostgreSQL 18; journal balance and lease/recovery paths passed rollback-only tests. No paid orchestration or customer records are active. Local PostgreSQL remains stopped. See [architecture](docs/architecture.md) and [security](SECURITY.md).
 
 ```mermaid
 flowchart LR
