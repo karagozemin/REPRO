@@ -1,10 +1,8 @@
 import { config } from 'dotenv';
 import { resolve } from 'node:path';
-import { createPublicClient, http } from 'viem';
-import { sepolia } from 'viem/chains';
 import { normalize } from 'viem/ens';
 import { databaseConfigState } from '../packages/core/src/database-config.js';
-import { isUsableEnsResolver } from '../packages/core/src/ens.js';
+import { createEnsClient, isUsableEnsResolver } from '../packages/core/src/ens.js';
 import { discoverHederaFacilitatorTerms } from '../packages/core/src/x402.js';
 
 config({ path: resolve(process.cwd(), '.env'), quiet: true });
@@ -26,7 +24,7 @@ const result = {
 
 async function main() {
   if (process.env.ENS_RPC_URL && process.env.ENS_CHAIN_ID === '11155111') {
-    const client = createPublicClient({ chain: sepolia, transport: http(process.env.ENS_RPC_URL, { timeout: 8000, retryCount: 0 }) });
+    const client = await createEnsClient({ rpcUrl: process.env.ENS_RPC_URL, chainId: 11155111 });
     for (const variable of ['ENS_AGENT_NAME', 'ENS_VERIFIER_NAME', 'ENS_COMPUTE_NAME']) {
       const raw = process.env[variable];
       if (!raw) continue;
