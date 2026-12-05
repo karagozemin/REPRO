@@ -41,7 +41,7 @@ flowchart LR
   HCS --> Mirror
 ```
 
-The deployed Next.js app serves the public interface, signed **free fixture** runs, receipt upload verification, the two stable public proof pages, live ENS reads, live Hedera mirror reads, read-only GitHub admission, and operator-authenticated treasury/E2B smoke endpoints. `apps/api` is a local Fastify fixture API and receipt CLI, not a separate production service. The pinned GitHub archive runner and HCS submitter are operator CLI paths, not public purchase endpoints. The hosted PostgreSQL migrations are applied, but the public fixture path does not write jobs or receipts to the database.
+The deployed Next.js app serves the public interface, signed **free fixture** runs, receipt upload verification, the two stable public proof pages, live ENS reads, live Hedera mirror reads, live x402 facilitator support discovery, read-only GitHub admission, and operator-authenticated treasury/E2B smoke endpoints. `apps/api` is a local Fastify fixture API and receipt CLI, not a separate production service. The pinned GitHub archive runner and HCS submitter are operator CLI paths, not public purchase endpoints. The hosted PostgreSQL migrations are applied, but the public fixture path does not write jobs or receipts to the database.
 
 The public explorer ships two committed JSON artifacts from `evidence/`. For each request it verifies the canonical digest and Ed25519 signature against the [operator-published key](receipt-trust-roots.json), then asks the canonical Hedera mirror for the actual HCS message and transaction. It returns an unavailable chain state if live verification cannot complete. New fixture runs produce downloadable, session-local receipts; they do not silently inherit the historical HCS anchors.
 
@@ -132,7 +132,7 @@ The first public untrusted-repository execution additionally requires a reviewed
 | Public UI and API | `apps/web/app`, `apps/web/generated/docs.ts` | Live Next.js product, Markdown-backed docs, proof explorer and operator views |
 | Fixture/evidence core | `packages/core/src/index.ts`, `hcs.ts`, `public-receipts.ts` | Canonical receipt, signature, actual HCS check |
 | Repository/runner | `packages/core/src/repository.ts`, `scripts/e2b-pinned-run.ts`, `scripts/sandbox-extract.py` | Read-only admission and separate operator E2B path |
-| Identity and protocol | `packages/core/src/ens.ts`, `x402.ts`, `x402-server.ts` | Live ENS reads, facilitator discovery and SDK requirement probe; no settlement |
+| Identity and protocol | `packages/core/src/ens.ts`, `x402.ts`, `x402-server.ts`, `/api/x402/capabilities` | Live ENS reads, facilitator discovery and SDK requirement probe; no settlement |
 | Policy and economics | `packages/core/src/policy.ts`, `planner.ts`, `ledger.ts`, `treasury.ts` | Deterministic guards, typed plan parser, classification and raw DB summary |
 | Durable foundation | `infra/migrations/0001`–`0003`, `packages/core/src/job-leases.ts` | Applied schema, balanced journal and fenced lease logic; no deployed worker |
 | Local API and CLI | `apps/api/src` | Fastify fixture flow and receipt verification CLI |

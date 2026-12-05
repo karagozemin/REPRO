@@ -23,7 +23,7 @@ The present release proves several components of that loop without pretending th
 | Identity | `repro.eth` and three subnames resolve on Sepolia through the verified original ENSv2 hierarchy | No validated service endpoint, signed provider metadata, or procurement |
 | Hedera | Real testnet account, confirmed topic creation, and two confirmed receipt commitments on topic `0.0.11765207` | No customer payment, paid input, settlement or realized revenue |
 | Economics and storage | Integer fixture pricing/decline, spend-policy guards, hosted PostgreSQL migrations, journal and lease tests, operator-only treasury read | No paid job rows or chain-reconciled financial statements |
-| x402 | Live Blocky402 `/supported` discovery and Hedera SDK payment-requirement compatibility probe | No payment payload was verified or settled |
+| x402 | Live Blocky402 `/supported` discovery in the [Network view](https://repro-fawn-mu.vercel.app/network) and Hedera SDK payment-requirement compatibility probe | No payment payload was verified or settled |
 
 For a detailed system map, current versus intended deployment boundaries, failure behavior, and trust model, read [Architecture](docs/architecture.md). The [security model](SECURITY.md), [deployment record](docs/deployments.md), and [evidence register](docs/evidence.md) document the claims separately.
 
@@ -33,7 +33,7 @@ For a detailed system map, current versus intended deployment boundaries, failur
 2. **Check tampering.** Upload that JSON at [Receipt check](https://repro-fawn-mu.vercel.app/receipts/verify). Integrity should be `VALID`; chain confirmation is `UNAVAILABLE` for a fresh unanchored run. Change a signed payload field and upload again: integrity becomes `INVALID`.
 3. **Inspect anchored proof.** Open [Public proofs](https://repro-fawn-mu.vercel.app/receipts). The owned-fixture and operator-run E2B receipts each have a stable page, signer check, live HCS message/transaction check, raw JSON and clear payment/independence labels. This is the strongest currently published execution evidence.
 4. **Test an economic refusal.** Request a fixture estimate with budget `1`. The API returns `UNPROFITABLE` before payment or execution. These are fixture units, not HBAR or revenue.
-5. **Inspect live infrastructure.** [Agents](https://repro-fawn-mu.vercel.app/agents) resolves Sepolia records at request time; [Network](https://repro-fawn-mu.vercel.app/network) reads the Hedera mirror node; [Repository intake](https://repro-fawn-mu.vercel.app/repositories) checks a public GitHub URL and full 40-character commit SHA without executing its code.
+5. **Inspect live infrastructure.** [Agents](https://repro-fawn-mu.vercel.app/agents) resolves Sepolia records at request time; [Network](https://repro-fawn-mu.vercel.app/network) reads the Hedera mirror and live x402 facilitator support while explicitly showing payment as disabled; [Repository intake](https://repro-fawn-mu.vercel.app/repositories) checks a public GitHub URL and full 40-character commit SHA without executing its code.
 
 The [Treasury](https://repro-fawn-mu.vercel.app/treasury) page requires an operator token. It reads hosted PostgreSQL aggregates and currently shows no job, payment, reservation or journal rows. It explicitly marks chain reconciliation as unfinished and does not infer revenue from wallet balance.
 
@@ -63,6 +63,7 @@ This is **signed, checkable evidence**, not a mathematical proof of correctness 
 | [Timeout](evidence/e2b-timeout-2026-12-07.log) · [output cap](evidence/e2b-output-limit-2026-12-07.log) | Real remote negative probes failed closed | CPU, memory, disk and process pressure still need evidence |
 | [ENS incident analysis](docs/ens-records.md) | Original resolver and text records for root/three subnames read from the official Sepolia ENSv2 implementation after an upstream proxy root change | No service endpoint or signed provider identity |
 | [Live receipt API](https://repro-fawn-mu.vercel.app/api/public-receipts) | Production lists two public artifacts; each detail API rechecks signature and HCS live | No paid-job publication pipeline |
+| [Live x402 support API](https://repro-fawn-mu.vercel.app/api/x402/capabilities) | Fresh facilitator response reports Hedera testnet v2 `exact`, asset and advertised fee payer | No accepted, verified or settled payment |
 
 `agent.repro.eth`, `verifier.repro.eth`, and `compute.repro.eth` have on-chain description and `agent-context` text records. The application refuses absent records rather than substituting a hardcoded response. The canonical Universal Resolver proxy currently reports a different registry root; the application verifies and reads the official original-hierarchy implementation. It does not change ownership or resolver pointers. Endpoint publication and procurement-time identity verification are separate gates.
 

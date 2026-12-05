@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DomainError } from './index.js';
+import { DomainError } from './index.ts';
 
 const account = /^\d+\.\d+\.\d+$/;
 const supportedSchema = z.object({
