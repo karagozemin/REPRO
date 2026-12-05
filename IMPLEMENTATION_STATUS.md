@@ -29,7 +29,7 @@ Source of truth: `PRD.md` v1.1. **No PRD acceptance criterion is fully complete.
 | FR-23 | BLOCKED | — | Bloxchain docs, supported deployment, governed account and action tests absent |
 | FR-24 | NOT_STARTED | — | Optional registry identity absent |
 | FR-25 | PARTIAL | Fastify health route, redacted auth header logging and operator-only pending journal/outbox counts from hosted PostgreSQL | Structured audit log, queue metrics, alerts and chain reconciliation absent |
-| FR-26 | PARTIAL | Responsive pages, documentation navigation and text status labels | Full route set and accessibility audit absent |
+| FR-26 | PARTIAL | Responsive pages, supplied REPRO mark in header/home/footer and metadata, navigable repository-backed docs with rendered architecture diagrams, and text status labels | Full route set and accessibility audit absent |
 
 ## Quality evidence
 
@@ -43,7 +43,7 @@ A real E2B owned-fixture sandbox smoke passed and was killed. Hedera account/key
 
 ## Submission-first deployment slice
 
-Next.js now exposes fixture verification and JSON receipt checking without the separate Fastify process, ENS read endpoints, live Hedera mirror evidence, operator-gated E2B smoke, and a Markdown-backed docs UI. The ENS endpoints currently fail closed because Sepolia returns the zero resolver. `vercel.json` and `.vercelignore` are prepared. The local PostgreSQL server was stopped. Production deployment and anonymous URL/API checks passed; hosted database and paid workflow remain separate gates.
+In the initial submission-first slice, Next.js exposed fixture verification and JSON receipt checking without the separate Fastify process, ENS read endpoints, live Hedera mirror evidence, operator-gated E2B smoke, and a Markdown-backed docs UI. At that moment the ENS endpoints failed closed because the canonical Sepolia proxy returned the zero resolver; the later recovery is documented below. `vercel.json` and `.vercelignore` were prepared, and the local PostgreSQL server was stopped. Production deployment and anonymous URL/API checks passed; the paid workflow remains a separate gate.
 
 Vercel production deployment `dpl_6Wr7g7f6L5atH4zse7AH75Se7keg` is READY at https://repro-fawn-mu.vercel.app/ and was checked anonymously. Deployed free fixture, live ENS read, Hedera mirror read, operator-gated E2B smoke, and docs navigation passed targeted live checks. No paid job or ENS endpoint record is claimed.
 
@@ -104,6 +104,12 @@ The operator's hosted PostgreSQL URL was added to Vercel Production as a sensiti
 Production deployment `dpl_53M9orH6RsA4nfnzJuxqpnk6Uyni` reached READY at https://repro-fawn-mu.vercel.app. Anonymous checks returned HTTP 200 for `/treasury`, `/docs/status` and `/api/public-receipts` (two entries), and HTTP 403 for `/api/treasury/summary`. An authorized production request returned HTTP 200 with `HOSTED_POSTGRESQL`, `NOT_IMPLEMENTED` reconciliation, zero job/transfer groups and zero finalized/pending journal batches. The operator token and database URL were not logged.
 
 After consulting the official [Blocky402 API reference](https://blocky402.com/docs/api-reference/) and SDK documentation, `pnpm probe:x402` used `@x402/core` and `@x402/hedera` version 2.33.0 against the live testnet facilitator. The SDK built a v2 Hedera `exact` requirement for a clearly synthetic 100000-tinybar protocol probe, with a fee payer derived from fresh `/supported` data. This is not a customer quote, accepted payment, `/verify` result or `/settle` result. The actual payment and economic lifecycle remain blocked.
+
+## Brand and documentation architecture — 8 December 2026
+
+The operator-supplied layered R artwork is now the public product's header, home hero, footer, icon and social preview, and appears at the top of the GitHub README. The README describes the shipped product, evidence semantics, live proof path, trust limits, economics and release gates before setup details. `docs/architecture.md` now distinguishes the running Vercel/E2B/PostgreSQL/ENS/Hedera topology from the planned paid-job lifecycle, with Mermaid diagrams and failure boundaries. The documentation UI renders these diagrams with Mermaid's strict security level and maps repository-relative links to site documents or public GitHub source. `TODO.md` was reconciled with current ENS recovery, hosted database and receipt explorer status. This is product/documentation work; it does not complete any additional paid-job acceptance test.
+
+After this slice, lint, typecheck, 24 Vitest tests, three Python extractor tests, hosted PostgreSQL rollback-only journal and lease tests, and production build passed. A local production server returned 200 for home, docs overview, architecture, queue and the logo image; README's architecture link resolved to `/docs/architecture`. Headless Chrome rendered all three architecture diagrams as SVG with no code fallback. At an emulated 390-pixel mobile viewport, `document.documentElement.scrollWidth` was 390 pixels and the logo plus all eight navigation links were present. These are targeted checks, not a full accessibility audit.
 
 ## Hosted PostgreSQL and typed planning boundary — 7 December 2026
 

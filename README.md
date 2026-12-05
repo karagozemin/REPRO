@@ -1,78 +1,122 @@
+<p align="center"><img src="REPRO%20Neon-Lime%20Layered%20R%20Logo.png" alt="REPRO layered R logo" width="152"></p>
+
 # REPRO
 
-**Proof is the product.** Watch the [3:50 narrated demo film](REPRO-DEMO.mp4) or open the [public product](https://repro-fawn-mu.vercel.app). REPRO is building an autonomous software verification economy. The public deployment exposes a free owned-fixture flow and independently checkable infrastructure evidence. An operator-only E2B run of a pinned public repository now has a signed, HCS-anchored receipt. REPRO is not yet a paid verification service. The film's [storyboard and narration](video/README.md) state every release gate plainly.
+**Proof is the product.** REPRO is an autonomous software verification economy in development. Its intended customer buys evidence that a defined behavior really occurs at a specific, immutable code revision. The evidence is a portable receipt: the exact test specification, observed outcome, output digest, signer identity, and independently checkable chain reference. A FAIL can be a successfully delivered result when the requested behavior did not occur.
 
-## Judge's two-minute path
+The [public deployment](https://repro-fawn-mu.vercel.app) already lets anyone run a **free, REPRO-owned fixture**, inspect two authentic **unpaid, HCS-anchored receipts**, verify receipt integrity, inspect read-only GitHub admission, resolve real ENSv2 names, and read live Hedera infrastructure. An operator also executed a pinned REPRO-owned public-repository test in an isolated E2B sandbox and anchored its signed PASS receipt. **Customer payments, paid verifier procurement, and public execution of arbitrary repositories are not enabled.** See the [implementation matrix](IMPLEMENTATION_STATUS.md) for the status of every PRD requirement.
 
-1. Open [Verify](https://repro-fawn-mu.vercel.app/verify). Choose **Expected fail**, keep the 100-unit fixture budget, calculate the estimate, then run. A FAIL is a delivered assertion result, not a failed service. Download the JSON receipt.
-2. Open [Receipt check](https://repro-fawn-mu.vercel.app/receipts/verify), upload the JSON, and observe `VALID` integrity and `UNAVAILABLE` chain confirmation for an unanchored new run. Change a signed field in the JSON and upload again to see `INVALID`. Then open [Public proofs](https://repro-fawn-mu.vercel.app/receipts): the published fixture and E2B receipts show separate live signature and HCS checks, with direct mirror links.
-3. Enter `1` as the fixture budget and request another estimate. The API returns `UNPROFITABLE` before any payment or execution.
-4. Open [Agents](https://repro-fawn-mu.vercel.app/agents) and resolve each Sepolia name. On 7 December an upstream ENS Universal Resolver proxy upgrade changed its root registry and temporarily broke these reads. REPRO now verifies and reads the official ENSv2 Sepolia implementation against the original registered hierarchy when the proxy points elsewhere; [the incident evidence](docs/ens-records.md) includes the upgrade and registration transactions. Open [Network](https://repro-fawn-mu.vercel.app/network) for a fresh Hedera mirror query and the actual HCS topic creation transaction.
-5. Open [Repository intake](https://repro-fawn-mu.vercel.app/repositories) and provide a public GitHub URL plus a full 40-character commit SHA. This performs read-only admission; no repository code runs.
-6. Open [Documentation](https://repro-fawn-mu.vercel.app/docs) for the PRD, requirement matrix, security model, evidence register, and sponsor gates. These pages are built from the Markdown in this repository.
+**Explore:** [Live product](https://repro-fawn-mu.vercel.app) · [Public proofs](https://repro-fawn-mu.vercel.app/receipts) · [Architecture and trust boundaries](docs/architecture.md) · [Evidence register](docs/evidence.md) · [Full PRD](PRD.md) · [Narrated demo film](REPRO-DEMO.mp4)
 
-The fixture route runs owned code in the Next.js server. A separate operator CLI executes a selected REPRO-owned public repository test in an E2B microVM with outbound internet disabled. The deployed product still does not accept public execution jobs.
+> The 3:50 demo film captures an earlier build. The live product and linked evidence below are the source of truth for features added afterward. Neither the film nor this repository claims a completed paid verification economy.
 
-## Public product surfaces
+## The product in one minute
 
-- `/verify`: pinned REPRO-owned arithmetic fixture, integer-unit estimate, low-budget decline, actual pass/fail assertion, signed JSON receipt. Fixture units are illustrative; no payment is accepted.
-- `/receipts/verify`: checks canonical receipt hash and Ed25519 signature from an uploaded JSON file. The production signer uses one persistent key and the verifier compares it with the public key in `/api/fixture/capabilities`. `MATCHED` means the key matches this deployment's configuration, not independent assurance. Newly generated public fixture receipts are not automatically HCS-anchored; one explicitly submitted owned-fixture receipt has a confirmed HCS commitment.
-- `/receipts`: public explorer for two actual, unpaid, operator-signed artifacts. `/api/public-receipts` checks the operator's published public key and fetches each HCS message and transaction from the canonical Hedera testnet mirror on every request. Receipt detail pages work without the original browser session and show the pinned evidence, signature, chain result and explicit independence/payment limits.
-- `/agents`: live Sepolia ENSv2 resolution through viem. The app checks the canonical proxy's registry root and uses the official deployed implementation for the original hierarchy when the proxy targets a different root. Both PublicNode and Tenderly resolve the three subnames to the existing `0xaf8cB708FeeE5EEf9cB0692609060F4E296B510a` resolver with nonempty `description` and `agent-context`. Missing records still fail closed. No provider procurement or endpoint record is enabled.
-- `/repositories`: read-only public GitHub admission. It pins a full commit SHA and tree SHA, rejects mutable refs, unsupported hosts, oversized or incomplete trees, submodules and unsafe symlinks, and returns a deterministic spec hash. It does not execute, charge or queue a job.
-- Operator-only `pnpm run:pinned-e2b <spec.json> --execute`: downloads a bounded GitHub archive into memory and transfers it to an E2B microVM. A trusted extractor copies only regular files inside that sandbox; a selected `.node-test.mjs` runs with outbound internet disabled. Actual [PASS](evidence/e2b-pinned-pass-2026-12-07.json) and [FAIL](evidence/e2b-pinned-fail-2026-12-07.json) results exist. [Signed PASS receipt](evidence/remote-pass-hcs-receipt-2026-12-07.json) was anchored to [HCS message 2](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/2); the [signed FAIL receipt](evidence/remote-fail-signed-receipt-2026-12-07.json) is unanchored. Both have `jobId: null`, no payment and no independent verifier.
-- `/network`: live Hedera mirror-node query for agent account `0.0.11764517`, HCS topic `0.0.11765207`, and confirmed topic-creation transaction `0.0.11764517@1796574225.178989752`. This account/topic view does not claim customer revenue; the two receipt anchors are checked individually at `/receipts`. Operator-authenticated E2B fixed-fixture smoke is available when its deployment secrets are set.
-- `/treasury`: operator-authenticated, read-only aggregate of hosted PostgreSQL jobs, payment transfers, reservations, journal batches and pending outbox events. It reports raw atomic units by asset and explicitly marks chain reconciliation as unimplemented; empty records do not imply revenue.
-- `/docs`: generated at build time from this repository’s Markdown, including the full [PRD](PRD.md), [implementation status](IMPLEMENTATION_STATUS.md), [verified evidence](docs/evidence.md), and [submission draft](docs/ethglobal-submission.md).
+A coding agent can say that a patch fixes a bug. REPRO asks a narrower, testable question: **at this commit, under this declared profile, does this assertion pass?** The full product will price the work, decline uneconomic requests, accept a customer payment, execute the pinned revision in isolation, purchase a second verification input, compare results, sign a receipt, anchor its digest to Hedera Consensus Service (HCS), and reconcile real costs and revenue. The agent's financial authority is constrained by deterministic policy rather than by model output.
 
-## Verified integrations
+The present release proves several components of that loop without pretending the missing economic legs have occurred:
 
-On 6 December 2026, a real Hedera testnet HCS topic creation was confirmed by the [mirror transaction](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796574225-178989752), with a charged fee of `59733587` tinybar. On 7 December, [an unpaid owned-fixture receipt](evidence/owned-fixture-hcs-2026-12-07.json) was signed and committed to [HCS message 1](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/1). A real pinned-repository E2B PASS result was signed and committed to [HCS message 2](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/2). ENS registry reads confirm the original root and all three subnames remain owned and configured; the [upstream proxy upgrade](https://eth-sepolia.blockscout.com/tx/0x98d6d20ef5789e94d5e547740c4098c9b50f022ea6c2c309a420db8ea9735b88) changed its root, so REPRO uses the verified official implementation for live reads. The [Blocky402 facilitator](https://api.testnet.blocky402.com/supported) advertised x402 v2 `exact` on `hedera:testnet`. These observations do not amount to a paid job, outbound verifier purchase, paid-job HCS anchor, or independent corroboration.
-
-| Evidence | Confirmed observation | What it does not prove |
+| Capability | What works now | Release boundary |
 |---|---|---|
-| [Hedera mirror transaction](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796574225-178989752) | `CONSENSUSCREATETOPIC`, `SUCCESS`, topic `0.0.11765207`, fee `59733587` tinybar | No customer payment, HCS receipt anchor, or profit |
-| [HCS fixture message](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/1) | Signed owned-fixture receipt hash confirmed at sequence 1; CLI returns `VALID`, `MATCHED`, `CONFIRMED` | No paid customer, independent verifier or actual revenue |
-| [HCS remote execution message](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/2) | Signed operator-run E2B PASS receipt hash confirmed at sequence 2; CLI returns `VALID`, `MATCHED`, `CONFIRMED` | No paid customer, durable job, independent verifier or actual revenue |
-| [Live chain API](https://repro-fawn-mu.vercel.app/api/chain) | Current testnet account balance and confirmed topic creation from the mirror node | No ledger or settled x402 job |
-| [Live ENS API](https://repro-fawn-mu.vercel.app/api/agents/agent.repro.eth) | Anonymous production checks returned 200 for root and three subnames after deployment `dpl_DNFui2D4eud82q23iVrmeJkYjToh`; original records read through the official ENSv2 implementation | Canonical proxy still uses a different root; no endpoint record, signed service metadata, or independent verifier |
-| [Evidence register](docs/evidence.md) | Remote E2B smoke and pinned owned-repository PASS/FAIL runs; 24 Vitest and 3 Python tests passed in the receipt explorer phase | Public execution and third-party corroboration remain disabled |
+| Specification and execution | Immutable owned fixture; read-only admission of public GitHub commits; operator-run pinned REPRO test in E2B | Public untrusted-repository execution is disabled |
+| Evidence | Canonical SHA-256 receipt digest, Ed25519 signature, JSON verifier, two public receipt pages with live HCS checks | Operator attestations do not prove independent execution; new fixture receipts are not automatically anchored |
+| Identity | `repro.eth` and three subnames resolve on Sepolia through the verified original ENSv2 hierarchy | No validated service endpoint, signed provider metadata, or procurement |
+| Hedera | Real testnet account, confirmed topic creation, and two confirmed receipt commitments on topic `0.0.11765207` | No customer payment, paid input, settlement or realized revenue |
+| Economics and storage | Integer fixture pricing/decline, spend-policy guards, hosted PostgreSQL migrations, journal and lease tests, operator-only treasury read | No paid job rows or chain-reconciled financial statements |
+| x402 | Live Blocky402 `/supported` discovery and Hedera SDK payment-requirement compatibility probe | No payment payload was verified or settled |
 
-## Run and test locally
+For a detailed system map, current versus intended deployment boundaries, failure behavior, and trust model, read [Architecture](docs/architecture.md). The [security model](SECURITY.md), [deployment record](docs/deployments.md), and [evidence register](docs/evidence.md) document the claims separately.
 
-Requires Node.js 22+, pnpm 12 and Python 3 for the archive extractor test. `pnpm install`, then `pnpm dev:web` for the full public frontend. `pnpm dev:api` starts the older local Fastify fixture API on `127.0.0.1:4100`. The Next.js routes do not require that separate API. Use [configuration](docs/configuration.md) for `.env` details; never commit credentials.
+## Try the live evidence
 
-`pnpm lint && pnpm typecheck && pnpm test && pnpm build` is the quality gate; `pnpm test:db` checks the hosted journal inside rolled-back transactions. `pnpm check:prerequisites` performs safe, read-only ENS and facilitator checks without printing secrets. `pnpm probe:x402` checks SDK requirement construction against the live testnet facilitator without settling a payment. `pnpm inspect:hedera` validates the configured account key against the mirror node without exposing it. `pnpm smoke:e2b` creates and kills a real remote sandbox; it can incur provider usage. `pnpm provision:hcs --create` is transaction-capable and should not be rerun while a topic ID is configured.
+1. **Run a real owned assertion.** Open [Verify](https://repro-fawn-mu.vercel.app/verify), select **Expected fail**, keep the 100-unit illustrative fixture budget, request an estimate, and execute. The FAIL verdict means the assertion did not match; it is still a delivered fixture result. Download the signed JSON.
+2. **Check tampering.** Upload that JSON at [Receipt check](https://repro-fawn-mu.vercel.app/receipts/verify). Integrity should be `VALID`; chain confirmation is `UNAVAILABLE` for a fresh unanchored run. Change a signed payload field and upload again: integrity becomes `INVALID`.
+3. **Inspect anchored proof.** Open [Public proofs](https://repro-fawn-mu.vercel.app/receipts). The owned-fixture and operator-run E2B receipts each have a stable page, signer check, live HCS message/transaction check, raw JSON and clear payment/independence labels. This is the strongest currently published execution evidence.
+4. **Test an economic refusal.** Request a fixture estimate with budget `1`. The API returns `UNPROFITABLE` before payment or execution. These are fixture units, not HBAR or revenue.
+5. **Inspect live infrastructure.** [Agents](https://repro-fawn-mu.vercel.app/agents) resolves Sepolia records at request time; [Network](https://repro-fawn-mu.vercel.app/network) reads the Hedera mirror node; [Repository intake](https://repro-fawn-mu.vercel.app/repositories) checks a public GitHub URL and full 40-character commit SHA without executing its code.
 
-## Architecture and economics
+The [Treasury](https://repro-fawn-mu.vercel.app/treasury) page requires an operator token. It reads hosted PostgreSQL aggregates and currently shows no job, payment, reservation or journal rows. It explicitly marks chain reconciliation as unfinished and does not infer revenue from wallet balance.
 
-`packages/core` contains the immutable fixture schema, canonical hashing, Ed25519 receipts, integer pricing, typed plan validation, x402 support discovery and SDK requirement construction, spend policy, state transition guards, ledger classification, treasury aggregation, and fenced worker lease logic. `apps/web` contains the premium Next.js interface and read-only chain identity routes. `apps/api` contains the local Fastify fixture API. `infra/migrations/0001`–`0003` are applied to hosted PostgreSQL 18; journal balance and lease/recovery paths passed rollback-only tests. No paid orchestration or customer records are active. Local PostgreSQL remains stopped. See [architecture](docs/architecture.md) and [security](SECURITY.md).
+## What the receipt actually proves
+
+REPRO signs a canonical payload containing a pinned specification and an observed result. The verifier recomputes the digest and checks the Ed25519 signature against the operator-published key. For the two published receipts, the explorer also reads the real HCS message and transaction through the Hedera testnet mirror and checks that the committed hash matches.
+
+| Check | Meaning | Current result for the two published receipts |
+|---|---|---|
+| Integrity | Payload has not changed since the operator signed it | `VALID` |
+| Signer identity | Key matches REPRO's published operator key | `MATCHED` |
+| Chain commitment | Matching HCS message and transaction are confirmed | `CONFIRMED` |
+| Reproducibility | A separate party reran the exact workload | `NOT_CHECKED` |
+| Verifier independence | A distinct operator corroborated the result | `NOT_CLAIMED` |
+| Customer payment | An unrelated payer bought this job | None |
+
+This is **signed, checkable evidence**, not a mathematical proof of correctness or a security guarantee. The signed remote receipt is an operator observation of its E2B run; HCS timestamps and makes that observation tamper evident, but does not attest to the sandbox itself. The public [trust root](docs/receipt-trust-roots.json) is operator-published; historical key rotation and independently operated verification remain open.
+
+## Verified network and execution evidence
+
+| Evidence | Actual observation | Boundary |
+|---|---|---|
+| [Hedera topic creation](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796574225-178989752) | `SUCCESS`, `CONSENSUSCREATETOPIC`, topic `0.0.11765207`, fee `59733587` tinybar | Infrastructure spending, not customer revenue |
+| [HCS message 1](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/1) · [receipt JSON](evidence/owned-fixture-hcs-2026-12-07.json) | Signed owned-fixture digest confirmed | Unpaid; no independent verifier |
+| [HCS message 2](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/2) · [receipt JSON](evidence/remote-pass-hcs-receipt-2026-12-07.json) | Signed E2B pinned-test PASS digest confirmed | Unpaid operator run; `jobId: null` |
+| [Pinned E2B PASS](evidence/e2b-pinned-pass-2026-12-07.json) · [FAIL](evidence/e2b-pinned-fail-2026-12-07.json) | Separate internet-disabled sandboxes recorded verdict, exit code, archive/output hashes, Node version and sandbox IDs | REPRO-owned public tests, not a customer job |
+| [Timeout](evidence/e2b-timeout-2026-12-07.log) · [output cap](evidence/e2b-output-limit-2026-12-07.log) | Real remote negative probes failed closed | CPU, memory, disk and process pressure still need evidence |
+| [ENS incident analysis](docs/ens-records.md) | Original resolver and text records for root/three subnames read from the official Sepolia ENSv2 implementation after an upstream proxy root change | No service endpoint or signed provider identity |
+| [Live receipt API](https://repro-fawn-mu.vercel.app/api/public-receipts) | Production lists two public artifacts; each detail API rechecks signature and HCS live | No paid-job publication pipeline |
+
+`agent.repro.eth`, `verifier.repro.eth`, and `compute.repro.eth` have on-chain description and `agent-context` text records. The application refuses absent records rather than substituting a hardcoded response. The canonical Universal Resolver proxy currently reports a different registry root; the application verifies and reads the official original-hierarchy implementation. It does not change ownership or resolver pointers. Endpoint publication and procurement-time identity verification are separate gates.
+
+## Architecture at a glance
 
 ```mermaid
 flowchart LR
-  U[Developer or agent] --> Q[Specification and pricing policy]
-  Q --> R[Owned fixture execution]
-  R --> E[Canonical evidence and signature]
-  E --> C[Download and verify JSON]
-  N[Sepolia ENSv2 read] --> D[Live identity view]
-  H[Hedera mirror node] --> T[Confirmed topic view]
-  S[E2B isolated smoke] --> O[Operator-only result]
+  U[Developer / agent] --> W[Next.js public product]
+  W --> F[Owned fixture + receipt signer]
+  W --> G[Read-only GitHub admission]
+  W --> E[Live ENSv2 read]
+  W --> H[Hedera mirror checks]
+  W --> D[(Hosted PostgreSQL: operator read)]
+  O[Operator CLI] --> S[E2B isolated pinned run]
+  S --> R[Signed receipt]
+  R --> C[HCS topic 0.0.11765207]
+  C --> H
 ```
 
-The diagram shows the deployed public flow. Paid x402 settlement, verifier procurement, durable worker orchestration and automated HCS receipt anchoring remain release gates. A separate operator script submitted one authentic owned-fixture receipt commitment to HCS for verification testing.
+Solid arrows show implemented interactions, though the operator CLI path is **not** a public paid job. The planned quote → x402 settlement → durable worker → verifier purchase → signed receipt → HCS → reconciled ledger lifecycle and its required boundaries are in [Architecture](docs/architecture.md). The [PRD](PRD.md) is the full product contract, not a description of completed features.
 
-Fixture prices are test units only. The intended real model is `estimatedCost = compute + inference + verifier + network fees + contingency`, and `minimumPrice = ceil(estimatedCost / (1 - targetMargin))`, subject to policy and reserve checks. Funding and same-operator transfers cannot be external customer revenue.
+## Repository and development
 
-## Deployment and current limits
+```text
+apps/web             Next.js public UI, routes and generated docs
+apps/api             Local Fastify owned-fixture API and receipt CLI
+packages/core        Domain rules, admission, ENS, x402, evidence, HCS, policy and treasury
+infra/migrations     Hosted PostgreSQL schema, balanced journal and fenced leases
+scripts              Read-only probes, E2B operator run, migrations and evidence tools
+evidence             Published operator observations, signed receipts and negative probes
+docs                 Architecture, deployment, security-linked evidence and sponsor status
+```
 
-See [deployment instructions](docs/deployment.md) and [ENS record URLs](docs/ens-records.md). Hedera x402 customer settlement, an unrelated paying customer, a paid verifier input, durable public jobs, automated paid-job HCS receipt anchoring, ENS service endpoints and signed metadata, public repository sandbox profiles, a model-backed AI planner, and the Bloxchain governed reserve remain unimplemented or unverified. Sponsor eligibility gates remain blocked until actual transactions and workflows are evidenced. The full [PRD](PRD.md) remains the product contract; [status](IMPLEMENTATION_STATUS.md) maps all 26 functional requirements.
+Requires Node.js 22+, pnpm 12 and Python 3. Copy [`.env.example`](.env.example) to an ignored local `.env`, then populate only the credentials needed for the action you intend to run. [Configuration](docs/configuration.md) lists required versus optional values; never put private keys or API tokens in issues, screenshots or Git.
 
-### Sponsor readiness at submission time
+```bash
+pnpm install --frozen-lockfile
+pnpm dev:web
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
 
-| Target | Current status | Required next evidence |
-|---|---|---|
-| Hedera Most Profitable Agent | **Blocked** | Unrelated payer, real paid job, outbound paid input, confirmed transfers, reconciled costs |
-| ENS agent integration | **In progress** | Publish the real web endpoint record, verify live re-resolution and update/revoke behavior, then bind a signed service identity |
-| ParticleCS / Bloxchain | **Blocked** | Deployed governed account, actual allowed/rejected on-chain actions, compliant demo and feedback |
+`pnpm test:db` runs hosted PostgreSQL journal and lease scenarios inside rolled-back transactions. `pnpm check:prerequisites` reads ENS and facilitator readiness without printing secrets. `pnpm probe:x402` constructs a synthetic SDK requirement but does **not** charge anyone. `pnpm verify-receipt evidence/remote-pass-hcs-receipt-2026-12-07.json` checks an actual signed and HCS-anchored artifact. `pnpm run:pinned-e2b <reviewed-spec.json> --execute` is an operator action that creates a real E2B sandbox and can incur usage; it is deliberately separate from the public web route. [Deployment](docs/deployment.md) documents Vercel setup and server-only secrets.
 
-The repository, live URL and evidence pages are suitable for a truthful project submission. Sponsor qualification and awards are determined by the organizers; no eligibility or outcome is claimed here.
+## Economics, security and release gates
+
+The intended price is calculated in one settlement asset's atomic units: `estimatedCost = compute + inference + verifier + networkFees + contingency`, then `minimumPrice = ceil(estimatedCost / (1 − targetMargin))`, bounded by customer budget, policy and reserve. Contingency is a reservation, not an incurred cost. Confirmed external customer receipts, owner funding, internal transfers, refunds, actual provider charges and infrastructure costs must be classified separately. Same-operator verifier transfers cannot be counted as external consolidated expense; testnet units are never presented as realized USD income. The current database has no job or transfer rows, so no contribution margin is claimed.
+
+Public repository code and logs are untrusted. The public fixture uses only owned code in the web process. Public GitHub intake is metadata-only. The operator E2B runner transfers a bounded pinned archive into a sandbox, extracts and executes there with outbound internet disabled, output limits and cleanup; it does not execute repository code on the app host. Missing runtime image pinning, full resource-pressure tests and independent review keep public untrusted execution disabled. See [Security](SECURITY.md) and the [architecture trust-boundary section](docs/architecture.md#trust-boundaries-and-failure-behavior).
+
+The next release gates are concrete: a durable signed quote bound to an admitted spec and real provider offer; x402 verify/settle with idempotent, confirmed Hedera payment; a separately deployed verifier with signed job-bound input; a fenced worker that cannot duplicate spending; automated receipt persistence/HCS anchoring and chain reconciliation; a customer-controlled payer; and live ENS endpoint/identity validation. Governed Bloxchain reserve actions remain a later, separate EVM integration. Follow [TODO.md](TODO.md), [sponsor readiness](docs/sponsor-readiness.md) and the [26-requirement status matrix](IMPLEMENTATION_STATUS.md) for evidence and blockers. No sponsor qualification or award outcome is claimed.
+
+## Project record
+
+REPRO is built for ETHGlobal Agentic Markets. [Submission material](docs/ethglobal-submission.md) and the [demo storyboard](video/README.md) distinguish the earlier filmed state from subsequent live work. The root [PRD v1.1](PRD.md) defines the target architecture and acceptance tests. Each shipped slice updates [implementation status](IMPLEMENTATION_STATUS.md) and [verified evidence](docs/evidence.md); an unchecked requirement stays open even when a related UI or module exists.

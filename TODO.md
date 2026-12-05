@@ -1,45 +1,54 @@
 # REPRO implementation queue
 
-Source of truth: [PRD.md](PRD.md) v1.1. A task is done only when its acceptance evidence appears in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md). The full scope remains open.
+Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptance test and actual evidence are recorded in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md). This queue is ordered by dependency; it does not remove any PRD feature. No paid-job or sponsor eligibility claim follows from a completed foundation task.
 
-## Phase A — Safe source and execution (FR-01, FR-02, FR-08, FR-12)
+## Proven foundations
 
-- [x] Read-only GitHub admission at a full commit SHA, with tree/size/symlink/submodule limits. Live API evidence in `docs/evidence.md`.
-- [x] Constrained archive fetch to an isolated E2B microVM; never extract or execute source on the app host. The operator CLI pins a predefined Node built-in profile and selected test; real pass/fail sandboxes reported outbound HTTP denied. Public execution remains disabled.
-- [x] Capture bounded output, exit code, duration, observed Node version and archive/output hashes. Sign the real remote PASS result and anchor its receipt hash to HCS sequence 2.
-- [x] Run a real E2B command-timeout negative test against pinned REPRO-owned code; SDK returned `TimeoutError` and the runner failed closed.
-- [x] Enforce a 64 KiB remote output limit; a real 100 KiB output probe failed closed with `OUTPUT_LIMIT`.
-- [ ] Add CPU, memory, disk and process pressure negative tests, immutable sandbox image digest and a hardened public execution profile.
-- [ ] Connect execution to a durable job. Operator receipts have `jobId: null`; public execution remains disabled until durable job and security gates pass.
+- [x] Public Vercel product, repository-backed documentation, receipt explorer and responsive brand system; the supplied REPRO layered R mark is in the product and README.
+- [x] Owned fixture pass/fail, canonical Ed25519 receipt, tamper check and integer-unit `UNPROFITABLE` decline.
+- [x] Read-only GitHub commit/tree admission; separate operator-only E2B pinned REPRO test PASS/FAIL, timeout and output-limit probes. Public execution stays disabled.
+- [x] Hedera testnet account and HCS topic `0.0.11765207`; two unpaid receipt digests confirmed at sequences 1 and 2.
+- [x] Live ENSv2 reads for `repro.eth` and three subnames through the verified original hierarchy after an upstream proxy root change. Service endpoint records remain absent.
+- [x] Hosted PostgreSQL migrations `0001`–`0003`, balanced-journal and fenced-lease rollback tests; operator-only treasury read. Production has no paid-job rows.
+- [x] Live Blocky402 Hedera testnet v2 `exact` support discovery and SDK payment-requirement compatibility probe. No payment has been verified or settled.
 
-## Phase B — Durable business core (FR-04–FR-07, FR-14–FR-19, FR-22, FR-25)
+## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19
 
-- [x] Configure hosted PostgreSQL 18, apply `0001`/`0002` migrations and test balanced, unbalanced and sealed journal batches with rollback. No test postings persisted.
-- [x] Add hosted PostgreSQL worker lease generation, row-locked claim, stale-worker fencing and atomic lease/outbox event write; rollback-only hosted test passed.
-- [ ] Store immutable specs, signed quotes, reservations, real jobs, receipts and provider attempts. Add concurrent worker, process-restart and duplicate-operation tests before paid execution.
-- [ ] Reconcile real Hedera transfers and fees into distinct customer revenue, funding, affiliated transfers, refunds and external costs. Never show fixture units as revenue.
-- [ ] Automate HCS anchoring for paid receipts with idempotent retries and mirror-node confirmation. Two **unpaid** anchors are proven: owned fixture at sequence 1 and operator-run E2B receipt at sequence 2.
-- [ ] Publish persistent key history and rotation; connect public receipt links to durable storage. Add audit, health and reconciliation alerts.
+- [ ] Bind a supported immutable repo specification to a reviewed runtime image digest and a durable `job_specs` row. Keep execution disabled until the security gate below passes.
+- [ ] Add a private, separately deployed Postgres-backed worker using existing `FOR UPDATE SKIP LOCKED`, generation fencing and outbox. Prove two concurrent claimants and process-restart recovery without duplicate execution.
+- [ ] Persist redacted receipt artifacts with immutable public IDs and historical signer keys. Existing two published receipts are static repository artifacts, not a general publication pipeline.
+- [ ] Establish a hardened E2B profile: reviewed image digest, bounded dependency fetch, CPU/memory/disk/process pressure tests, no host secrets or mounts, and a security review. Only then admit public untrusted-repository execution.
 
-## Phase C — Economic network (FR-03, FR-09–FR-13, FR-20–FR-21)
+## 2. Economic entry and settlement — FR-03 through FR-06, FR-16 through FR-18, FR-22
 
-- [x] Read the official x402/Blocky402 protocol docs and discover Hedera testnet v2 `exact` plus fee payer from a fresh bounded `/supported` response; reject unsupported/malformed responses.
-- [ ] Implement x402 v2 Hedera 402/verify/settle using the official SDK, durable idempotency and mirror reconciliation. Confirm customer-controlled payment on-chain before queuing; no customer payment has been accepted.
-- [ ] Restore live ENSv2 root/subname resolution, then publish web/MCP endpoint records with an authorized delegated signer; verify update/revoke and signed service identity. Current Sepolia reads return the zero resolver; endpoint publication was deferred by the operator.
-- [ ] Deploy a separate affiliated verifier with its own signing key and Hedera account; purchase a real input, validate job-bound response and classify ownership honestly.
-- [ ] Connect the strict typed planning proposal boundary to a real model, provider scoring, bounded fallback and deterministic signer policy. Injected authority, altered selector and excess resources already fail closed in core tests; the model never approves spending.
-- [ ] Expose MCP tools and a typed client that complete the same real paid flow as the web app.
+- [ ] Obtain a fresh signed provider offer and validate expiry, key, capability, affiliation and settlement asset; connect the typed planner to a model without giving it spend authority.
+- [ ] Produce a signed, expiring quote bound to immutable spec, actual provider offer, price, network, asset, recipient, max spend and policy version. Demonstrate a real high-cost decline before any payment.
+- [ ] Implement x402 v2 payment-required, verify and settle with durable idempotency. Match a confirmed Hedera transfer to one unrelated customer, one quote and one job before queuing. Query ambiguous settlement before retry; never re-charge polling.
+- [ ] Enforce per-job/day caps, allowed recipient/asset/network, reserve floor, pause and approval threshold at an independent signing boundary; atomically reserve funds in PostgreSQL.
+- [ ] Reconcile actual inbound transfers, refunds, outbound purchases, chain fees and externally funded compute costs. Separate testnet funding, same-operator transfers and external customer receipts. Add a per-asset ledger and per-job margin only when those records exist.
+- [ ] Implement quoted failure/refund policy and an actual once-only refund path with original-payment linkage.
 
-## Phase D — Product, governance and acceptance (FR-18, FR-23–FR-26)
+## 3. Verifier network and proof delivery — FR-09 through FR-15, FR-20, FR-21
 
-- [ ] Build durable jobs, timeline, treasury, policies, receipt explorer and accessibility audit with live confirmed values only.
-- [ ] Verify Bloxchain's current supported deployments, then deploy and test a separate governed EVM reserve with actual allowed/rejected actions. Keep it distinct from Hedera treasury.
-- [ ] Obtain an unrelated customer who controls their own payer account; deliver one genuine paid job and obtain consented evidence. This is an external business dependency, never a synthetic test.
-- [ ] Run full negative/integration/E2E suite, secret scan, production deployment and sponsor acceptance gates. Update README, evidence register and submission with only confirmed outcomes.
+- [ ] Publish only operational `agent-endpoint[web]`/`[mcp]` records via the authorized ENS wallet; resolve and validate them live at procurement time. No private key should enter chat or the public deployment.
+- [ ] Deploy a separately keyed, explicitly affiliated verifier service with signed job-bound quotes/results and an actual paid input. Reject wrong digest, expired quote, unexpected key, malformed result and replay.
+- [ ] Compare semantic assertions and environment differences; use an alternate verifier only under remaining reservation and attempt limit. Label `SAME_OPERATOR` honestly.
+- [ ] Persist payment/evidence references, sign the full paid-job receipt, submit a minimal HCS commitment idempotently and confirm message plus transaction before showing `CONFIRMED`.
+- [ ] Publish an MCP endpoint and typed client for read, quote, purchase, job and receipt operations; complete the same real paid workflow as the web UI.
+- [ ] Exercise ENS record update/revocation and historical resolution/key pinning without changing existing ownership or weakening fail-closed behavior.
 
-## Current external inputs
+## 4. Product, observability and governance — FR-18, FR-23 through FR-26
 
-- Hosted PostgreSQL URL: **configured locally and connection verified**. It remains only in ignored `.env`; Vercel public routes do not use it yet.
-- ENS records: **currently unavailable on Sepolia**; root and subnames return the zero resolver. Authorized operator must diagnose/restore them. Delegated record signer is still missing and endpoint publication was deferred.
-- Independent customer and external paid verifier: **not secured**. A same-operator service cannot be called independent.
-- LLM, durable artifact storage and Bloxchain credentials: **missing**. Their features remain disabled.
+- [ ] Build `/jobs`, job timeline and `/policies` on durable records; expose explicit loading/unavailable/empty states, actual explorer links and accessible keyboard flows.
+- [ ] Add structured redacted audit events, queue health, failure classes and chain reconciliation alerts. Review mobile and assistive-technology behavior.
+- [ ] Verify current official Bloxchain network/contract/SDK support, then implement a **separate EVM reserve** with actual allowed and rejected governed-account actions. Document roles, policy, explorer evidence and feedback before selecting that sponsor.
+- [ ] Evaluate optional ERC-8004/HCS-14 identity only against official deployed standards and actual resolution evidence.
+
+## External acceptance dependencies
+
+- [ ] An unrelated customer with an independently controlled payer account orders a genuine supported job and consents to publishing the needed evidence. Builder-controlled test payments never qualify as customer revenue.
+- [ ] A real verifier or metered input is available at a live, signed and validated endpoint; independently operated service requires a distinct trust boundary, not merely another ENS name.
+- [ ] The operator approves required ENS record writes through the owner wallet. Existing description/context records are live; endpoint updates were deferred and no transaction is claimed.
+- [ ] Any production model, artifact storage and Bloxchain credentials must be configured server-side before their corresponding features are enabled.
+
+Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` after each implementation slice, and `pnpm test:db` for database changes. Record actual deployment, transaction and acceptance evidence in [docs/evidence.md](docs/evidence.md); then update the requirement matrix. The [architecture](docs/architecture.md) explains why each gate exists.

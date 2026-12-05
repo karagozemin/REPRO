@@ -5,6 +5,7 @@ const entries = [
   ['overview', 'Overview', 'README.md'],
   ['prd', 'Product requirements', 'PRD.md'],
   ['status', 'Implementation status', 'IMPLEMENTATION_STATUS.md'],
+  ['queue', 'Implementation queue', 'TODO.md'],
   ['architecture', 'Architecture', 'docs/architecture.md'],
   ['evidence', 'Verified evidence', 'docs/evidence.md'],
   ['deployments', 'Deployments', 'docs/deployments.md'],
