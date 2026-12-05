@@ -29,7 +29,7 @@ The private-key type is essential: HEX encoding alone does not identify ECDSA ve
 
 `HEDERA_HCS_TOPIC_ID=0.0.11765207` is a real confirmed topic. The creation script refuses duplicate creation while this ID is configured.
 
-`pnpm check:prerequisites` reports `paidJobInfrastructure.database` as `MISSING`, `INVALID`, `LOCAL_ONLY` or `HOSTED_CONFIGURED` without printing the URL. `HOSTED_CONFIGURED` checks syntax and nonlocal host only; it does not prove connectivity or migration success. `pnpm db:migrate` refuses any other state. On 7 December, the operator supplied a hosted URL and both migrations applied. `pnpm test:db` checks the balanced journal with rolled-back transactions; no test postings persist.
+`pnpm check:prerequisites` reports `paidJobInfrastructure.database` as `MISSING`, `INVALID`, `LOCAL_ONLY` or `HOSTED_CONFIGURED` without printing the URL. `HOSTED_CONFIGURED` checks syntax and nonlocal host only; it does not prove connectivity or migration success. `pnpm db:migrate` refuses any other state. On 7 December, the operator supplied a hosted URL and three migrations applied. `pnpm test:db` checks the balanced journal and lease/recovery path with rolled-back transactions; no test rows persist.
 
 ## Already populated public values
 

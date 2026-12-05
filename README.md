@@ -44,7 +44,7 @@ Requires Node.js 22+, pnpm 12 and Python 3 for the archive extractor test. `pnpm
 
 ## Architecture and economics
 
-`packages/core` contains the immutable fixture schema, canonical hashing, Ed25519 receipts, integer pricing, typed plan validation, spend policy, state transition guards, and ledger classification. `apps/web` contains the premium Next.js interface and read-only chain identity routes. `apps/api` contains the local Fastify fixture API. `infra/migrations/0001_core.sql` and `0002_balanced_journal.sql` are applied to a hosted PostgreSQL 18 database; no paid orchestration or customer records are active. Local PostgreSQL remains stopped. See [architecture](docs/architecture.md) and [security](SECURITY.md).
+`packages/core` contains the immutable fixture schema, canonical hashing, Ed25519 receipts, integer pricing, typed plan validation, spend policy, state transition guards, ledger classification, and fenced worker lease logic. `apps/web` contains the premium Next.js interface and read-only chain identity routes. `apps/api` contains the local Fastify fixture API. `infra/migrations/0001`–`0003` are applied to hosted PostgreSQL 18; journal balance and lease/recovery paths passed rollback-only tests. No paid orchestration or customer records are active. Local PostgreSQL remains stopped. See [architecture](docs/architecture.md) and [security](SECURITY.md).
 
 ```mermaid
 flowchart LR

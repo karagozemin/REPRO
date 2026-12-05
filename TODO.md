@@ -15,7 +15,8 @@ Source of truth: [PRD.md](PRD.md) v1.1. A task is done only when its acceptance 
 ## Phase B — Durable business core (FR-04–FR-07, FR-14–FR-19, FR-22, FR-25)
 
 - [x] Configure hosted PostgreSQL 18, apply `0001`/`0002` migrations and test balanced, unbalanced and sealed journal batches with rollback. No test postings persisted.
-- [ ] Store immutable specs, signed quotes, reservations, jobs, receipts, attempts and outbox events. Add lease/restart and duplicate-operation tests.
+- [x] Add hosted PostgreSQL worker lease generation, row-locked claim, stale-worker fencing and atomic lease/outbox event write; rollback-only hosted test passed.
+- [ ] Store immutable specs, signed quotes, reservations, real jobs, receipts and provider attempts. Add concurrent worker, process-restart and duplicate-operation tests before paid execution.
 - [ ] Reconcile real Hedera transfers and fees into distinct customer revenue, funding, affiliated transfers, refunds and external costs. Never show fixture units as revenue.
 - [ ] Automate HCS anchoring for paid receipts with idempotent retries and mirror-node confirmation. Two **unpaid** anchors are proven: owned fixture at sequence 1 and operator-run E2B receipt at sequence 2.
 - [ ] Publish persistent key history and rotation; connect public receipt links to durable storage. Add audit, health and reconciliation alerts.

@@ -1,0 +1,41 @@
+import { config } from 'dotenv';
+import { randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
+import pg from 'pg';
+import { databaseConfigState } from '../packages/core/src/database-config.js';
+import { claimJobInTransaction, renewJobLeaseInTransaction } from '../packages/core/src/job-leases.js';
+
+config({ path: resolve(process.cwd(), '.env'), quiet: true });
+
+async function main() {
+  if (databaseConfigState(process.env.DATABASE_URL) !== 'HOSTED_CONFIGURED') throw new Error('Hosted database URL required.');
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 8000, statement_timeout: 8000, max: 1 });
+  const client = await pool.connect();
+  await client.query('BEGIN');
+  try {
+    const jobId = randomUUID(); const specId = randomUUID(); const quoteId = randomUUID();
+    const policy = await client.query<{ version: string }>(`INSERT INTO policy_versions(rules,actor) VALUES('{}'::jsonb,'ROLLBACK_TEST') RETURNING version`);
+    await client.query(`INSERT INTO job_specs(id,repository,commit_sha,runtime_image_digest,profile_id,selector,normalized_parameters,spec_hash)
+      VALUES($1,$2,$3,$4,$5,$6,'{}'::jsonb,$7)`,
+      [specId, 'https://github.com/karagozemin/REPRO', 'a'.repeat(40), `sha256:${'b'.repeat(64)}`, 'node-builtin-test-v1', 'fixtures/remote-node/behavior.node-test.mjs', `sha256:${randomUUID().replaceAll('-', '').padEnd(64, '0')}`]);
+    await client.query(`INSERT INTO quotes(id,spec_id,policy_version,network,asset,price_atomic,estimated_cost_atomic,max_spend_atomic,expires_at,signed_payload,signature)
+      VALUES($1,$2,$3,'hedera:testnet','0.0.0',1,0,0,now()+interval '5 minutes','{}'::jsonb,'ROLLBACK_TEST')`, [quoteId, specId, policy.rows[0]!.version]);
+    await client.query(`INSERT INTO jobs(id,quote_id,state,delivery_status,payment_status,anchor_status,refund_status)
+      VALUES($1,$2,'QUEUED','PENDING','NOT_APPLICABLE','UNAVAILABLE','NOT_APPLICABLE')`, [jobId, quoteId]);
+    const first = await claimJobInTransaction(client, 'worker-a', 30);
+    if (!first || first.id !== jobId || first.recovered || first.leaseGeneration !== '1') throw new Error('First lease was not acquired.');
+    if (await claimJobInTransaction(client, 'worker-b', 30)) throw new Error('Active lease was claimed twice.');
+    if (await renewJobLeaseInTransaction(client, jobId, 'worker-a', '2', 30)) throw new Error('Stale generation renewed.');
+    if (!await renewJobLeaseInTransaction(client, jobId, 'worker-a', '1', 30)) throw new Error('Current lease did not renew.');
+    await client.query(`UPDATE jobs SET lease_until=now()-interval '1 second' WHERE id=$1`, [jobId]);
+    const recovered = await claimJobInTransaction(client, 'worker-b', 30);
+    if (!recovered?.recovered || recovered.leaseGeneration !== '2') throw new Error('Expired lease was not recovered.');
+    if (await renewJobLeaseInTransaction(client, jobId, 'worker-a', '1', 30)) throw new Error('Previous worker renewed after recovery.');
+    if (!await renewJobLeaseInTransaction(client, jobId, 'worker-b', '2', 30)) throw new Error('Recovered worker could not renew.');
+    const events = await client.query<{ event_type: string; lease_generation: string }>('SELECT event_type,lease_generation FROM job_events WHERE job_id=$1 ORDER BY seq', [jobId]);
+    const outbox = await client.query<{ count: string }>('SELECT count(*) FROM outbox_events WHERE aggregate_id=$1', [jobId]);
+    if (events.rows.length !== 2 || events.rows[0]?.event_type !== 'RUN_STARTED' || events.rows[1]?.event_type !== 'LEASE_RECOVERED' || outbox.rows[0]?.count !== '2') throw new Error('Lease audit or outbox event is incomplete.');
+    process.stdout.write('LEASE: ACQUIRED, DUPLICATE DENIED, EXPIRED RECOVERED, STALE WORKER DENIED, EVENTS/OUTBOX RECORDED\n');
+  } finally { await client.query('ROLLBACK'); client.release(); await pool.end(); }
+}
+void main().catch(() => { process.stderr.write('Hosted job lease test failed; no connection details were logged.\n'); process.exitCode = 1; });
