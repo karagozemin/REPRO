@@ -14,6 +14,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Hosted migration `0004` and rollback-only replay/immutability checks for signed provider results; cryptographic quote/result negative tests. No live provider message exists.
 - [x] Pure signed-offer economic evaluator binds provider payment target and forecasts atomic-unit price/margin against customer budget and spend policy. Test offers are synthetic; no live customer quote is signed.
 - [x] Pure customer-quote signer/verifier binds an accepted signed offer to immutable spec, separate treasury target, price, policy, expiry and refund rule. Only synthetic test vectors exist; no production quote is issued.
+- [x] Defined assertion comparator reports agreement, mismatch, missing outcomes and runtime differences on synthetic job-bound reports; it is not yet wired to a live signed verifier result.
 - [x] Live Blocky402 Hedera testnet v2 `exact` support discovery, read-only public Network view and SDK payment-requirement compatibility probe. No payment has been verified or settled.
 
 ## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19
@@ -36,7 +37,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 
 - [ ] Publish only operational `agent-endpoint[web]`/`[mcp]` records via the authorized ENS wallet; resolve and validate them live at procurement time. No private key should enter chat or the public deployment.
 - [ ] Deploy a separately keyed, explicitly affiliated verifier service with signed job-bound quotes/results and an actual paid input. Bind its live ENS key and endpoint to the tested validator and commit replay claims with the accepting job transition.
-- [ ] Compare semantic assertions and environment differences; use an alternate verifier only under remaining reservation and attempt limit. Label `SAME_OPERATOR` honestly.
+- [ ] Feed the tested semantic comparator with an actual signed second result after key/job validation; use an alternate verifier only under remaining reservation and attempt limit. Label `SAME_OPERATOR` honestly.
 - [ ] Persist payment/evidence references, sign the full paid-job receipt, submit a minimal HCS commitment idempotently and confirm message plus transaction before showing `CONFIRMED`.
 - [ ] Publish an MCP endpoint and typed client for read, quote, purchase, job and receipt operations; complete the same real paid workflow as the web UI.
 - [ ] Exercise ENS record update/revocation and historical resolution/key pinning without changing existing ownership or weakening fail-closed behavior.
