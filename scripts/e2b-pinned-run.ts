@@ -2,7 +2,7 @@ import { config } from 'dotenv';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { CommandExitError, Sandbox } from 'e2b';
+import { CommandExitError, Sandbox, Template } from 'e2b';
 import { admitPublicRepository } from '../packages/core/src/repository.js';
 
 config({ path: resolve(process.cwd(), '.env'), quiet: true });
@@ -35,6 +35,12 @@ async function main() {
   try {
   if (!process.argv.includes('--execute') || !process.argv[2]) throw new Error('Usage: pnpm run:pinned-e2b path/to/spec.json --execute');
   if (!process.env.E2B_API_KEY) throw new Error('E2B_API_KEY is not configured.');
+  const templateId = process.env.E2B_TEMPLATE_ID;
+  const expectedBuildId = process.env.E2B_TEMPLATE_BUILD_ID;
+  if (!templateId || !expectedBuildId) throw new Error('A reviewed E2B template ID and build ID are required.');
+  const template = await Template.getInfo(templateId);
+  if (template.templateId !== templateId || template.defaultBuild?.buildId !== expectedBuildId || template.defaultBuild.status !== 'ready')
+    throw new Error('The configured E2B runtime build is unavailable or has changed.');
   const input = JSON.parse(await readFile(process.argv[2], 'utf8')) as { repository: string; commit: string; profile: string; selector: string };
   const admitted = await admitPublicRepository(input);
   stage = 'archive';
@@ -45,7 +51,9 @@ async function main() {
   let sandbox: Sandbox | undefined;
   try {
     stage = 'sandbox-create';
-    sandbox = await Sandbox.create({ allowInternetAccess: false, network: { allowPublicTraffic: false }, timeoutMs: 90_000, metadata: { product: 'repro', purpose: 'pinned-public-test' }, ...(process.env.E2B_TEMPLATE_ID ? { template: process.env.E2B_TEMPLATE_ID } : {}) });
+    sandbox = await Sandbox.create(templateId, { allowInternetAccess: false, network: { allowPublicTraffic: false }, timeoutMs: 90_000, metadata: { product: 'repro', purpose: 'pinned-public-test' } });
+    const currentTemplate = await Template.getInfo(templateId);
+    if (currentTemplate.defaultBuild?.buildId !== expectedBuildId) throw new Error('E2B runtime build changed before execution.');
     stage = 'upload';
     await sandbox.files.write('/tmp/repro-source.tar.gz', archive);
     await sandbox.files.write('/tmp/repro-extract.py', extractor);
@@ -75,7 +83,7 @@ async function main() {
       if (!(error instanceof CommandExitError)) throw error;
       exitCode = error.exitCode;
     }
-    process.stdout.write(`${JSON.stringify({ mode: 'REMOTE_PUBLIC_REPO_TEST', payment: 'NONE', affiliation: 'REPRO_EXECUTION', repository: admitted.repository, commit: admitted.commit, treeSha: admitted.treeSha, specHash: admitted.specHash, selector: admitted.selector, sandboxId: sandbox.sandboxId, networkPolicy: 'INTERNET_DISABLED', outboundHttpDenied: true, nodeVersion: runtime.stdout.trim(), archiveDigest, outputHash: `sha256:${outputHash.digest('hex')}`, outputExcerpt: output, outputTruncated: truncated, durationMs: Math.round(performance.now() - started), exitCode, verdict: exitCode === 0 ? 'PASS' : 'FAIL' })}\n`);
+    process.stdout.write(`${JSON.stringify({ mode: 'REMOTE_PUBLIC_REPO_TEST', payment: 'NONE', affiliation: 'REPRO_EXECUTION', repository: admitted.repository, commit: admitted.commit, treeSha: admitted.treeSha, specHash: admitted.specHash, selector: admitted.selector, sandboxId: sandbox.sandboxId, templateId, templateBuildId: expectedBuildId, networkPolicy: 'INTERNET_DISABLED', publicIngressConfigured: false, outboundHttpDenied: true, nodeVersion: runtime.stdout.trim(), archiveDigest, outputHash: `sha256:${outputHash.digest('hex')}`, outputExcerpt: output, outputTruncated: truncated, durationMs: Math.round(performance.now() - started), exitCode, verdict: exitCode === 0 ? 'PASS' : 'FAIL' })}\n`);
   } finally { if (sandbox) await sandbox.kill(); }
   } catch (error) {
     const kind = error && typeof error === 'object' && 'name' in error ? String(error.name) : 'unknown';

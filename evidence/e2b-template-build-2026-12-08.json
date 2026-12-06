@@ -1,0 +1,16 @@
+{
+  "kind": "OPERATOR_OBSERVATION",
+  "provider": "E2B",
+  "templateName": "repro-node-builtin-test-v1",
+  "templateId": "1j8l525ruuixtthg21bj",
+  "buildId": "937ee4b6-ea7c-4312-a839-a658e30d3e9b",
+  "cpuCount": 1,
+  "memoryMB": 1024,
+  "runtimeCheckSandboxId": "imldhi7c302fqy8xzcls6",
+  "nodeVersion": "v20.9.0",
+  "pythonVersion": "Python 3.11.6",
+  "outboundInternetConfigured": false,
+  "publicInboundConfigured": false,
+  "result": "RUNTIME_CHECK_PASSED",
+  "limitations": "Build ID is provider metadata, not an OCI image digest. Ingress denial and resource-pressure limits were not independently measured. This is an unpaid operator-run check."
+}

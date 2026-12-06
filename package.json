@@ -13,6 +13,7 @@
     "check:prerequisites": "tsx scripts/check-prerequisites.ts",
     "probe:x402": "tsx scripts/probe-x402-requirements.ts",
     "smoke:e2b": "tsx scripts/e2b-smoke.ts",
+    "provision:e2b-template": "tsx scripts/provision-e2b-template.ts",
     "run:pinned-e2b": "tsx scripts/e2b-pinned-run.ts",
     "sign:remote": "tsx scripts/sign-remote-result.ts",
     "provision:hcs": "tsx scripts/provision-hcs.ts",

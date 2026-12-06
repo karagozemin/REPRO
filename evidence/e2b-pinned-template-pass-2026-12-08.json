@@ -1,0 +1,23 @@
+{
+  "kind": "OPERATOR_OBSERVATION",
+  "mode": "REMOTE_PUBLIC_REPO_TEST",
+  "payment": "NONE",
+  "repository": "https://github.com/karagozemin/REPRO",
+  "commit": "727a5282bdd1b669a40f9ca5916a0f8daa532cb0",
+  "treeSha": "0f441e76c2f56ed02acc4e53650d32c2b1ffc7d0",
+  "specHash": "sha256:1fc065b227a4b74c9f0938f235b0ea562e643fb2cfb21cf83b28c7fa7e0e88e5",
+  "selector": "fixtures/remote-node/behavior.node-test.mjs",
+  "sandboxId": "iulv7yvmiml8h7y8oehpp",
+  "templateId": "1j8l525ruuixtthg21bj",
+  "templateBuildId": "937ee4b6-ea7c-4312-a839-a658e30d3e9b",
+  "networkPolicy": "INTERNET_DISABLED",
+  "publicIngressConfigured": false,
+  "outboundHttpDenied": true,
+  "nodeVersion": "v20.9.0",
+  "archiveDigest": "sha256:1b2728bb24c611400a3bf6195818eb396a6142f7137926e6bb98276bf33efb82",
+  "outputHash": "sha256:23bba5e2de90e55a14e3cf96ca008b804d910e6fe383b0b07acb8733b2950ed2",
+  "durationMs": 443,
+  "exitCode": 0,
+  "verdict": "PASS",
+  "limitations": "REPRO-owned test file, operator observation, no customer payment, verifier corroboration, receipt or HCS anchor."
+}

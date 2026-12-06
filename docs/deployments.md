@@ -8,6 +8,10 @@ The resolver's `TextUpdated` logs independently identify the original record wri
 
 The public app, Hedera account and HCS topic below are confirmed. No customer payment transaction or governed account is verified.
 
+## E2B private runtime template — observed 8 December 2026
+
+The operator built `repro-node-builtin-test-v1` in E2B using the provider Template SDK. Read-only lookup returned template ID `1j8l525ruuixtthg21bj`, ready build ID `937ee4b6-ea7c-4312-a839-a658e30d3e9b`, 1 CPU and 1024 MiB. The runtime-check sandbox `imldhi7c302fqy8xzcls6` observed Node `v20.9.0` and Python `3.11.6`. A separate pinned REPRO-owned repository test passed in sandbox `iulv7yvmiml8h7y8oehpp` with this expected build ID and denied outbound HTTP. The [template build observation](../evidence/e2b-template-build-2026-12-08.json) and [pinned test observation](../evidence/e2b-pinned-template-pass-2026-12-08.json) contain no credentials. These are operator observations, not an OCI image digest, independent attestation, paid job or HCS anchor.
+
 ## Hedera testnet — confirmed 6 December 2026
 
 - Agent account: `0.0.11764517`. Mirror-node account lookup showed an ECDSA key matching the configured private key and a non-deleted account. Key material is not recorded here.

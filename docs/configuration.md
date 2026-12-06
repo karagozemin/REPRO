@@ -22,7 +22,7 @@ The private-key type is essential: HEX encoding alone does not identify ECDSA ve
 | `RECEIPT_SIGNING_PRIVATE_KEY` | Ed25519 PKCS8 DER encoded as base64url. A generated key is stored in ignored local `.env` and Vercel Production Secret. Keep the same key for historical receipts; rotation needs a published key history. |
 | `HEDERA_VERIFIER_ACCOUNT_ID`, `HEDERA_VERIFIER_PRIVATE_KEY`, `HEDERA_VERIFIER_KEY_TYPE`, `VERIFIER_SIGNING_PRIVATE_KEY` | Required only for a separately deployed REPRO-operated verifier. An independent external provider needs its own verified identity and payment endpoint instead. |
 | `OPERATOR_AUTH_SECRET` | Required before operator policy and treasury routes are exposed. |
-| `E2B_TEMPLATE_ID` | Required if a custom reviewed runtime template is selected for public code. The default template is only used for the owned-fixture smoke. |
+| `E2B_TEMPLATE_ID`, `E2B_TEMPLATE_BUILD_ID` | Required together for the operator pinned-repository runner. The private REPRO template ID/build ID are documented in `docs/deployments.md` and configured in ignored local `.env`; the runner fails closed on a changed build. The Vercel owned-fixture smoke may use the provider default. A provider build ID is not an OCI image digest or a public-code security approval. |
 | `LLM_API_KEY` | Required when a structured AI planner is enabled. |
 | `ARTIFACT_BUCKET` | Required for private durable artifacts. |
 | `BLOXCHAIN_CHAIN_ID`, `BLOXCHAIN_RPC_URL`, `BLOXCHAIN_ACCOUNT_ADDRESS`, `BLOXCHAIN_OPERATOR_PRIVATE_KEY`, `BLOXCHAIN_AGENT_PRIVATE_KEY` | Required only after the governed reserve is implemented and `BLOXCHAIN_ENABLED=true`. This reserve is separate from Hedera. |

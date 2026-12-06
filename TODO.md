@@ -8,6 +8,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Owned fixture pass/fail, canonical Ed25519 receipt, tamper check and integer-unit `UNPROFITABLE` decline.
 - [x] Read-only GitHub commit/tree admission; separate operator-only E2B pinned REPRO test PASS/FAIL, timeout and output-limit probes. Public execution stays disabled.
 - [x] New E2B sandboxes explicitly request private inbound traffic; real owned-fixture smoke passed with outbound internet denied. Anonymous ingress enforcement has not been probed.
+- [x] Built a private E2B template with a recorded provider build ID, 1 CPU and 1024 MiB; pinned runner checks the build before execution. A real owned-repo test passed under that build. OCI image digest and pressure/security gates remain open.
 - [x] Hedera testnet account and HCS topic `0.0.11765207`; two unpaid receipt digests confirmed at sequences 1 and 2.
 - [x] Live ENSv2 reads for `repro.eth` and three subnames through the verified original hierarchy after an upstream proxy root change. Service endpoint records remain absent.
 - [x] Hosted PostgreSQL migrations `0001`–`0003`, balanced-journal and fenced-lease rollback tests; operator-only treasury read. Production has no paid-job rows.
