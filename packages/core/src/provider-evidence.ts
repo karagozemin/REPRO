@@ -6,10 +6,11 @@ import { canonical, digest, DomainError } from './index.ts';
 const hash = z.string().regex(/^sha256:[a-f0-9]{64}$/);
 const name = z.string().regex(/^[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})+$/);
 const encoded = z.string().regex(/^[A-Za-z0-9_-]+$/).max(500);
+const account = z.string().regex(/^\d+\.\d+\.\d+$/);
 const isoTime = z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
-const identitySchema = z.object({ name, publicKey: encoded, affiliation: z.enum(['SAME_OPERATOR', 'INDEPENDENT_OPERATOR', 'UNKNOWN']) }).strict();
+const identitySchema = z.object({ name, publicKey: encoded, paymentTarget: account, affiliation: z.enum(['SAME_OPERATOR', 'INDEPENDENT_OPERATOR', 'UNKNOWN']) }).strict();
 const common = { schemaVersion: z.literal('1.0'), providerName: name, jobSpecHash: hash, signerKeyId: hash, issuedAt: isoTime, expiresAt: isoTime };
-const quotePayload = z.object({ ...common, quoteId: z.uuid(), affiliation: identitySchema.shape.affiliation, network: z.literal('hedera:testnet'), asset: z.literal('0.0.0'), priceAtomic: z.string().regex(/^[1-9][0-9]{0,77}$/) }).strict();
+const quotePayload = z.object({ ...common, quoteId: z.uuid(), affiliation: identitySchema.shape.affiliation, network: z.literal('hedera:testnet'), asset: z.literal('0.0.0'), payTo: account, priceAtomic: z.string().regex(/^[1-9][0-9]{0,77}$/) }).strict();
 const resultPayload = z.object({ ...common, resultId: z.uuid(), quoteId: z.uuid(), verdict: z.enum(['PASS', 'FAIL', 'INCONCLUSIVE']), outputHash: hash, environmentHash: hash }).strict();
 const quoteEnvelope = z.object({ payload: quotePayload, payloadHash: hash, publicKey: encoded, signature: encoded }).strict();
 const resultEnvelope = z.object({ payload: resultPayload, payloadHash: hash, publicKey: encoded, signature: encoded }).strict();
@@ -48,7 +49,7 @@ export function verifyProviderQuote(input: unknown, expected: { identity: Provid
   const identity = identitySchema.safeParse(expected.identity);
   if (!parsed.success || !identity.success || !hash.safeParse(expected.jobSpecHash).success) throw new DomainError('VERIFIER_INVALID', 'Provider quote schema is invalid.');
   const { payload, payloadHash, publicKey, signature } = parsed.data;
-  if (payload.providerName !== identity.data.name || payload.jobSpecHash !== expected.jobSpecHash || payload.affiliation !== identity.data.affiliation) {
+  if (payload.providerName !== identity.data.name || payload.jobSpecHash !== expected.jobSpecHash || payload.affiliation !== identity.data.affiliation || payload.payTo !== identity.data.paymentTarget) {
     throw new DomainError('VERIFIER_INVALID', 'Provider quote is not bound to the expected job and identity.');
   }
   checkFreshness(payload.issuedAt, payload.expiresAt, expected.now);

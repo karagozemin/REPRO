@@ -18,6 +18,8 @@ export type SpendRequest = {
 };
 
 export function authorizeSpend(policy: SpendPolicy, request: SpendRequest): { policyVersion: number; reservedAmount: bigint } {
+  if (!Number.isSafeInteger(policy.version) || policy.version < 1 || [policy.perJobCap, policy.dailyCap, policy.reserveFloor, policy.approvalThreshold, request.daySpent, request.activeReservations, request.confirmedBalance].some(value => value < 0n))
+    throw new DomainError('INVALID_SPEC', 'Spend policy and balance inputs must be nonnegative.');
   if (policy.paused) throw new DomainError('POLICY_DENIED', 'Spending is paused.');
   if (request.network !== policy.network || request.asset !== policy.asset || !policy.allowedRecipients.includes(request.recipient))
     throw new DomainError('POLICY_DENIED', 'Network, asset or recipient is not allowed.');

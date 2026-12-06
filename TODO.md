@@ -11,6 +11,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Live ENSv2 reads for `repro.eth` and three subnames through the verified original hierarchy after an upstream proxy root change. Service endpoint records remain absent.
 - [x] Hosted PostgreSQL migrations `0001`–`0003`, balanced-journal and fenced-lease rollback tests; operator-only treasury read. Production has no paid-job rows.
 - [x] Hosted migration `0004` and rollback-only replay/immutability checks for signed provider results; cryptographic quote/result negative tests. No live provider message exists.
+- [x] Pure signed-offer economic evaluator binds provider payment target and forecasts atomic-unit price/margin against customer budget and spend policy. Test offers are synthetic; no live customer quote is signed.
 - [x] Live Blocky402 Hedera testnet v2 `exact` support discovery, read-only public Network view and SDK payment-requirement compatibility probe. No payment has been verified or settled.
 
 ## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19

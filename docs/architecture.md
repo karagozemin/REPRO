@@ -134,7 +134,7 @@ The first public untrusted-repository execution additionally requires a reviewed
 | Repository/runner | `packages/core/src/repository.ts`, `scripts/e2b-pinned-run.ts`, `scripts/sandbox-extract.py` | Read-only admission and separate operator E2B path |
 | Identity and protocol | `packages/core/src/ens.ts`, `x402.ts`, `x402-server.ts`, `/api/x402/capabilities` | Live ENS reads, facilitator discovery and SDK requirement probe; no settlement |
 | Provider evidence | `packages/core/src/provider-evidence.ts`, `infra/migrations/0004_provider_result_claims.sql` | Strict quote/result signature and binding checks plus durable replay guard; no live verifier yet |
-| Policy and economics | `packages/core/src/policy.ts`, `planner.ts`, `ledger.ts`, `treasury.ts` | Deterministic guards, typed plan parser, classification and raw DB summary |
+| Policy and economics | `packages/core/src/policy.ts`, `planner.ts`, `offer-decision.ts`, `ledger.ts`, `treasury.ts` | Deterministic guards, signed-offer cost/decline decision, typed plan parser, classification and raw DB summary |
 | Durable foundation | `infra/migrations/0001`–`0004`, `packages/core/src/job-leases.ts` | Applied schema, balanced journal, fenced lease and replay logic; no deployed worker |
 | Local API and CLI | `apps/api/src` | Fastify fixture flow and receipt verification CLI |
 
