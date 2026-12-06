@@ -10,6 +10,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Hedera testnet account and HCS topic `0.0.11765207`; two unpaid receipt digests confirmed at sequences 1 and 2.
 - [x] Live ENSv2 reads for `repro.eth` and three subnames through the verified original hierarchy after an upstream proxy root change. Service endpoint records remain absent.
 - [x] Hosted PostgreSQL migrations `0001`–`0003`, balanced-journal and fenced-lease rollback tests; operator-only treasury read. Production has no paid-job rows.
+- [x] Hosted migration `0005` binds signed customer quotes to one provider offer and immutable terms; rollback-only idempotency/reuse/mutation tests pass. Production still has zero quote rows.
 - [x] Hosted migration `0004` and rollback-only replay/immutability checks for signed provider results; cryptographic quote/result negative tests. No live provider message exists.
 - [x] Pure signed-offer economic evaluator binds provider payment target and forecasts atomic-unit price/margin against customer budget and spend policy. Test offers are synthetic; no live customer quote is signed.
 - [x] Pure customer-quote signer/verifier binds an accepted signed offer to immutable spec, separate treasury target, price, policy, expiry and refund rule. Only synthetic test vectors exist; no production quote is issued.
@@ -25,7 +26,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 ## 2. Economic entry and settlement — FR-03 through FR-06, FR-16 through FR-18, FR-22
 
 - [ ] Obtain a fresh signed provider offer and validate expiry, key, capability, affiliation and settlement asset; connect the typed planner to a model without giving it spend authority.
-- [ ] Connect the tested customer-quote signer to a live provider offer, dedicated production signing key and durable quote/reservation row. Demonstrate a real high-cost decline before any payment.
+- [ ] Connect the tested customer-quote signer and durable insert to a live provider offer, dedicated production signing key and atomic reservation. Demonstrate a real high-cost decline before any payment.
 - [ ] Implement x402 v2 payment-required, verify and settle with durable idempotency. Match a confirmed Hedera transfer to one unrelated customer, one quote and one job before queuing. Query ambiguous settlement before retry; never re-charge polling.
 - [ ] Enforce per-job/day caps, allowed recipient/asset/network, reserve floor, pause and approval threshold at an independent signing boundary; atomically reserve funds in PostgreSQL.
 - [ ] Reconcile actual inbound transfers, refunds, outbound purchases, chain fees and externally funded compute costs. Separate testnet funding, same-operator transfers and external customer receipts. Add a per-asset ledger and per-job margin only when those records exist.

@@ -18,8 +18,12 @@ async function main() {
     await client.query(`INSERT INTO job_specs(id,repository,commit_sha,runtime_image_digest,profile_id,selector,normalized_parameters,spec_hash)
       VALUES($1,$2,$3,$4,$5,$6,'{}'::jsonb,$7)`,
       [specId, 'https://github.com/karagozemin/REPRO', 'a'.repeat(40), `sha256:${'b'.repeat(64)}`, 'node-builtin-test-v1', 'fixtures/remote-node/behavior.node-test.mjs', `sha256:${randomUUID().replaceAll('-', '').padEnd(64, '0')}`]);
-    await client.query(`INSERT INTO quotes(id,spec_id,policy_version,network,asset,price_atomic,estimated_cost_atomic,max_spend_atomic,expires_at,signed_payload,signature)
-      VALUES($1,$2,$3,'hedera:testnet','0.0.0',1,0,0,now()+interval '5 minutes','{}'::jsonb,'ROLLBACK_TEST')`, [quoteId, specId, policy.rows[0]!.version]);
+    // Synthetic lease fixture. The signed-quote path is exercised separately.
+    await client.query(`INSERT INTO quotes(id,spec_id,policy_version,network,asset,price_atomic,estimated_cost_atomic,max_spend_atomic,expires_at,signed_payload,signature,
+      provider_name,provider_quote_id,provider_quote_hash,payload_hash,signer_public_key,pay_to,provider_pay_to,issued_at,refund_policy)
+      VALUES($1,$2,$3,'hedera:testnet','0.0.0',1,0,0,now()+interval '5 minutes','{}'::jsonb,'ROLLBACK_TEST',
+      'verifier.repro.eth',$4,$5,$6,'ROLLBACK_TEST','0.0.98765','0.0.12345',now(),'FULL_REFUND_IF_NO_VALID_RECEIPT')`,
+      [quoteId, specId, policy.rows[0]!.version, randomUUID(), `sha256:${'c'.repeat(64)}`, `sha256:${randomUUID().replaceAll('-', '').padEnd(64, '0')}`]);
     await client.query(`INSERT INTO jobs(id,quote_id,state,delivery_status,payment_status,anchor_status,refund_status)
       VALUES($1,$2,'QUEUED','PENDING','NOT_APPLICABLE','UNAVAILABLE','NOT_APPLICABLE')`, [jobId, quoteId]);
     const first = await claimJobInTransaction(client, 'worker-a', 30);

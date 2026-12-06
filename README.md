@@ -14,7 +14,7 @@ The [public deployment](https://repro-fawn-mu.vercel.app) already lets anyone ru
 
 A coding agent can say that a patch fixes a bug. REPRO asks a narrower, testable question: **at this commit, under this declared profile, does this assertion pass?** The full product will price the work, decline uneconomic requests, accept a customer payment, execute the pinned revision in isolation, purchase a second verification input, compare results, sign a receipt, anchor its digest to Hedera Consensus Service (HCS), and reconcile real costs and revenue. The agent's financial authority is constrained by deterministic policy rather than by model output.
 
-The present release proves several components of that loop without pretending the missing economic legs have occurred. It also has strict job-bound provider quote/result signature validation, payment-target binding, append-only PostgreSQL replay claims, a deterministic atomic-unit offer decision, and a signed customer-quote boundary. Those guards have test evidence but have not processed a live provider offer, customer quote or result.
+The present release proves several components of that loop without pretending the missing economic legs have occurred. It also has strict job-bound provider quote/result signature validation, payment-target binding, append-only PostgreSQL replay claims, a deterministic atomic-unit offer decision, and a signed customer-quote boundary with durable, immutable storage and provider-offer reuse protection. Those guards have unit and hosted rollback test evidence but have not processed a live provider offer, customer quote or result.
 
 | Capability | What works now | Release boundary |
 |---|---|---|
@@ -108,7 +108,7 @@ pnpm test
 pnpm build
 ```
 
-`pnpm test:db` runs hosted PostgreSQL journal and lease scenarios inside rolled-back transactions. `pnpm check:prerequisites` reads ENS and facilitator readiness without printing secrets. `pnpm probe:x402` constructs a synthetic SDK requirement but does **not** charge anyone. `pnpm verify-receipt evidence/remote-pass-hcs-receipt-2026-12-07.json` checks an actual signed and HCS-anchored artifact. `pnpm run:pinned-e2b <reviewed-spec.json> --execute` is an operator action that creates a real E2B sandbox and can incur usage; it is deliberately separate from the public web route. [Deployment](docs/deployment.md) documents Vercel setup and server-only secrets.
+`pnpm test:db` runs hosted PostgreSQL journal, lease, provider replay and customer quote scenarios inside rolled-back transactions. `pnpm check:prerequisites` reads ENS and facilitator readiness without printing secrets. `pnpm probe:x402` constructs a synthetic SDK requirement but does **not** charge anyone. `pnpm verify-receipt evidence/remote-pass-hcs-receipt-2026-12-07.json` checks an actual signed and HCS-anchored artifact. `pnpm run:pinned-e2b <reviewed-spec.json> --execute` is an operator action that creates a real E2B sandbox and can incur usage; it is deliberately separate from the public web route. [Deployment](docs/deployment.md) documents Vercel setup and server-only secrets.
 
 ## Economics, security and release gates
 
