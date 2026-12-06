@@ -13,6 +13,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Live ENSv2 reads for `repro.eth` and three subnames through the verified original hierarchy after an upstream proxy root change. Service endpoint records remain absent.
 - [x] Hosted PostgreSQL migrations `0001`–`0003`, balanced-journal and fenced-lease rollback tests; operator-only treasury read. Production has no paid-job rows.
 - [x] Claim gate denies synthetic unpaid, unlinked and wrong-recipient jobs; separate hosted PostgreSQL sessions demonstrated lock skipping, lease recovery and stale-worker fencing in a temporary schema. No chain-confirmed customer job exists.
+- [x] Hosted migration `0006` pins one E2B sandbox-creation idempotency key and runtime build per job. A rollback test denies a second command start after lease recovery; no deployed worker or real process-restart acceptance yet.
 - [x] Hosted migration `0005` binds signed customer quotes to one provider offer and immutable terms; rollback-only idempotency/reuse/mutation tests pass. Production still has zero quote rows.
 - [x] Hosted migration `0004` and rollback-only replay/immutability checks for signed provider results; cryptographic quote/result negative tests. No live provider message exists.
 - [x] Pure signed-offer economic evaluator binds provider payment target and forecasts atomic-unit price/margin against customer budget and spend policy. Test offers are synthetic; no live customer quote is signed.
@@ -23,7 +24,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 ## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19
 
 - [ ] Bind a supported immutable repo specification to a reviewed runtime image digest and a durable `job_specs` row. Keep execution disabled until the security gate below passes.
-- [ ] Add a private, separately deployed Postgres-backed worker using the tested `FOR UPDATE SKIP LOCKED`, generation fencing and outbox. Prove real process-restart recovery and external execution idempotency without duplicate sandbox execution.
+- [ ] Add a private, separately deployed Postgres-backed worker using the tested `FOR UPDATE SKIP LOCKED`, generation fencing, execution intent, provider idempotency key and outbox. Prove real process-restart recovery and external execution idempotency without duplicate sandbox execution. An ambiguous started command must stay blocked until its result can be recovered; never rerun it.
 - [ ] Persist redacted receipt artifacts with immutable public IDs and historical signer keys. Existing two published receipts are static repository artifacts, not a general publication pipeline.
 - [ ] Establish a hardened E2B profile: reviewed image digest, bounded dependency fetch, CPU/memory/disk/process pressure tests, no host secrets or mounts, and a security review. Only then admit public untrusted-repository execution.
 
