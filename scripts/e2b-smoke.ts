@@ -12,6 +12,7 @@ async function main() {
   sandbox = await Sandbox.create({
     ...(process.env.E2B_TEMPLATE_ID ? { template: process.env.E2B_TEMPLATE_ID } : {}),
     allowInternetAccess: false,
+    network: { allowPublicTraffic: false },
     timeoutMs: 60_000,
     metadata: { product: 'repro', purpose: 'owned-fixture-smoke' },
   });

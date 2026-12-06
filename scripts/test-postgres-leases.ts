@@ -26,6 +26,18 @@ async function main() {
       [quoteId, specId, policy.rows[0]!.version, randomUUID(), `sha256:${'c'.repeat(64)}`, `sha256:${randomUUID().replaceAll('-', '').padEnd(64, '0')}`]);
     await client.query(`INSERT INTO jobs(id,quote_id,state,delivery_status,payment_status,anchor_status,refund_status)
       VALUES($1,$2,'QUEUED','PENDING','NOT_APPLICABLE','UNAVAILABLE','NOT_APPLICABLE')`, [jobId, quoteId]);
+    if (await claimJobInTransaction(client, 'worker-a', 30)) throw new Error('Unpaid job was claimed.');
+    await client.query(`UPDATE jobs SET payment_status='CONFIRMED' WHERE id=$1`, [jobId]);
+    if (await claimJobInTransaction(client, 'worker-a', 30)) throw new Error('Unlinked payment flag was accepted.');
+    await client.query(`INSERT INTO payment_transfers(id,job_id,operation_id,direction,classification,network,asset,amount_atomic,
+      tx_id,transfer_index,confirmation_state,payer,payee)
+      VALUES($1,$2,$3,'IN','CUSTOMER_RECEIPT','hedera:testnet','0.0.0',1,$4,0,'CONFIRMED','0.0.333','0.0.12345')`,
+      [randomUUID(), jobId, `SYNTHETIC_WRONG_TARGET_${randomUUID()}`, `SYNTHETIC_${randomUUID()}`]);
+    if (await claimJobInTransaction(client, 'worker-a', 30)) throw new Error('Payment to wrong recipient was accepted.');
+    await client.query(`INSERT INTO payment_transfers(id,job_id,operation_id,direction,classification,network,asset,amount_atomic,
+      tx_id,transfer_index,confirmation_state,payer,payee)
+      VALUES($1,$2,$3,'IN','CUSTOMER_RECEIPT','hedera:testnet','0.0.0',1,$4,0,'CONFIRMED','0.0.333','0.0.98765')`,
+      [randomUUID(), jobId, `SYNTHETIC_MATCH_${randomUUID()}`, `SYNTHETIC_${randomUUID()}`]);
     const first = await claimJobInTransaction(client, 'worker-a', 30);
     if (!first || first.id !== jobId || first.recovered || first.leaseGeneration !== '1') throw new Error('First lease was not acquired.');
     if (await claimJobInTransaction(client, 'worker-b', 30)) throw new Error('Active lease was claimed twice.');
@@ -39,7 +51,7 @@ async function main() {
     const events = await client.query<{ event_type: string; lease_generation: string }>('SELECT event_type,lease_generation FROM job_events WHERE job_id=$1 ORDER BY seq', [jobId]);
     const outbox = await client.query<{ count: string }>('SELECT count(*) FROM outbox_events WHERE aggregate_id=$1', [jobId]);
     if (events.rows.length !== 2 || events.rows[0]?.event_type !== 'RUN_STARTED' || events.rows[1]?.event_type !== 'LEASE_RECOVERED' || outbox.rows[0]?.count !== '2') throw new Error('Lease audit or outbox event is incomplete.');
-    process.stdout.write('LEASE: ACQUIRED, DUPLICATE DENIED, EXPIRED RECOVERED, STALE WORKER DENIED, EVENTS/OUTBOX RECORDED\n');
+    process.stdout.write('LEASE: UNPAID/UNLINKED/WRONG-TARGET DENIED, ACQUIRED, DUPLICATE DENIED, EXPIRED RECOVERED, STALE WORKER DENIED, EVENTS/OUTBOX RECORDED\n');
   } finally { await client.query('ROLLBACK'); client.release(); await pool.end(); }
 }
 void main().catch(() => { process.stderr.write('Hosted job lease test failed; no connection details were logged.\n'); process.exitCode = 1; });

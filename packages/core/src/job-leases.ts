@@ -21,9 +21,21 @@ export async function claimJob(pool: pg.Pool, workerId: string, leaseSeconds: nu
 export async function claimJobInTransaction(client: pg.PoolClient, workerId: string, leaseSeconds: number): Promise<ClaimedJob | null> {
   if (!/^[A-Za-z0-9_.:-]{1,80}$/.test(workerId) || !Number.isInteger(leaseSeconds) || leaseSeconds < 1 || leaseSeconds > 90) throw new DomainError('INVALID_SPEC', 'Invalid worker lease request.');
   const selected = await client.query<{ id: string; state: string }>(
-    `SELECT id,state FROM jobs WHERE (state='QUEUED' AND lease_owner IS NULL)
-      OR (state='RUNNING' AND lease_until < now())
-      ORDER BY created_at,id FOR UPDATE SKIP LOCKED LIMIT 1`,
+    `SELECT j.id,j.state FROM jobs j JOIN quotes q ON q.id=j.quote_id
+      WHERE ((j.state='QUEUED' AND j.lease_owner IS NULL)
+        OR (j.state='RUNNING' AND j.lease_until < now()))
+        AND j.payment_status='CONFIRMED'
+        AND EXISTS (
+          SELECT 1 FROM payment_transfers t WHERE t.job_id=j.id
+            AND t.direction='IN' AND t.classification='CUSTOMER_RECEIPT'
+            AND t.confirmation_state='CONFIRMED'
+            AND t.network=q.network AND t.asset=q.asset
+            AND t.amount_atomic=q.price_atomic AND t.payee=q.pay_to
+            AND t.payer IS NOT NULL AND t.payer<>'' AND t.payer<>t.payee
+            AND t.tx_id IS NOT NULL AND t.tx_id<>''
+            AND t.transfer_index IS NOT NULL AND t.transfer_index>=0
+        )
+      ORDER BY j.created_at,j.id FOR UPDATE OF j SKIP LOCKED LIMIT 1`,
   );
   const row = selected.rows[0];
   if (!row) return null;

@@ -45,7 +45,7 @@ async function main() {
   let sandbox: Sandbox | undefined;
   try {
     stage = 'sandbox-create';
-    sandbox = await Sandbox.create({ allowInternetAccess: false, timeoutMs: 90_000, metadata: { product: 'repro', purpose: 'pinned-public-test' }, ...(process.env.E2B_TEMPLATE_ID ? { template: process.env.E2B_TEMPLATE_ID } : {}) });
+    sandbox = await Sandbox.create({ allowInternetAccess: false, network: { allowPublicTraffic: false }, timeoutMs: 90_000, metadata: { product: 'repro', purpose: 'pinned-public-test' }, ...(process.env.E2B_TEMPLATE_ID ? { template: process.env.E2B_TEMPLATE_ID } : {}) });
     stage = 'upload';
     await sandbox.files.write('/tmp/repro-source.tar.gz', archive);
     await sandbox.files.write('/tmp/repro-extract.py', extractor);

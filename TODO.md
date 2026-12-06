@@ -7,9 +7,11 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Public Vercel product, repository-backed documentation, receipt explorer and responsive brand system; the supplied REPRO layered R mark is in the product and README.
 - [x] Owned fixture pass/fail, canonical Ed25519 receipt, tamper check and integer-unit `UNPROFITABLE` decline.
 - [x] Read-only GitHub commit/tree admission; separate operator-only E2B pinned REPRO test PASS/FAIL, timeout and output-limit probes. Public execution stays disabled.
+- [x] New E2B sandboxes explicitly request private inbound traffic; real owned-fixture smoke passed with outbound internet denied. Anonymous ingress enforcement has not been probed.
 - [x] Hedera testnet account and HCS topic `0.0.11765207`; two unpaid receipt digests confirmed at sequences 1 and 2.
 - [x] Live ENSv2 reads for `repro.eth` and three subnames through the verified original hierarchy after an upstream proxy root change. Service endpoint records remain absent.
 - [x] Hosted PostgreSQL migrations `0001`–`0003`, balanced-journal and fenced-lease rollback tests; operator-only treasury read. Production has no paid-job rows.
+- [x] Claim gate denies synthetic unpaid, unlinked and wrong-recipient jobs; separate hosted PostgreSQL sessions demonstrated lock skipping, lease recovery and stale-worker fencing in a temporary schema. No chain-confirmed customer job exists.
 - [x] Hosted migration `0005` binds signed customer quotes to one provider offer and immutable terms; rollback-only idempotency/reuse/mutation tests pass. Production still has zero quote rows.
 - [x] Hosted migration `0004` and rollback-only replay/immutability checks for signed provider results; cryptographic quote/result negative tests. No live provider message exists.
 - [x] Pure signed-offer economic evaluator binds provider payment target and forecasts atomic-unit price/margin against customer budget and spend policy. Test offers are synthetic; no live customer quote is signed.
@@ -20,7 +22,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 ## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19
 
 - [ ] Bind a supported immutable repo specification to a reviewed runtime image digest and a durable `job_specs` row. Keep execution disabled until the security gate below passes.
-- [ ] Add a private, separately deployed Postgres-backed worker using existing `FOR UPDATE SKIP LOCKED`, generation fencing and outbox. Prove two concurrent claimants and process-restart recovery without duplicate execution.
+- [ ] Add a private, separately deployed Postgres-backed worker using the tested `FOR UPDATE SKIP LOCKED`, generation fencing and outbox. Prove real process-restart recovery and external execution idempotency without duplicate sandbox execution.
 - [ ] Persist redacted receipt artifacts with immutable public IDs and historical signer keys. Existing two published receipts are static repository artifacts, not a general publication pipeline.
 - [ ] Establish a hardened E2B profile: reviewed image digest, bounded dependency fetch, CPU/memory/disk/process pressure tests, no host secrets or mounts, and a security review. Only then admit public untrusted-repository execution.
 

@@ -1,5 +1,7 @@
 # ETHGlobal Agentic Markets — submission draft
 
+This draft describes the initial hackathon demo scope. Later commits are tracked separately in [implementation status](../IMPLEMENTATION_STATUS.md) and [evidence](evidence.md). The repository does not establish an ETHGlobal portal submission timestamp, so later work must not be represented as part of an earlier submitted artifact without checking the event record.
+
 ## Title and short description
 
 **REPRO — Proof is the product.** REPRO is building an autonomous software verification economy. A developer or coding agent should be able to buy independently checkable evidence tied to an immutable test specification, with signed receipts, chain commitments, verifier procurement and transparent unit economics.
