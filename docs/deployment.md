@@ -22,6 +22,8 @@ X402_FACILITATOR_URL=https://api.testnet.blocky402.com
 
 Operator-only E2B rerun requires `E2B_API_KEY` and a long random `OPERATOR_AUTH_SECRET` set as sensitive Production variables. The operator-only treasury view additionally needs a hosted PostgreSQL `DATABASE_URL`, now configured as a Production Secret. These are server-only; do not expose them with `NEXT_PUBLIC_`. The public fixture and receipt explorer do not require the database. Paid jobs still require authorization, payment and reconciliation work; never use the stopped local PostgreSQL socket URL in Vercel.
 
+`CUSTOMER_QUOTE_SIGNING_PRIVATE_KEY` is an empty local placeholder for a future distinct Ed25519 quote signer. The tested customer-quote module is not invoked by production routes. Generate and install a dedicated signer only when a live provider offer, durable quote storage and payment gate are ready; keep it server-side and never publish its private material.
+
 ## CLI commands
 
 From the repository root, with Vercel CLI authenticated:

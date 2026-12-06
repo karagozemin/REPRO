@@ -56,7 +56,7 @@ export function evaluateProviderOffer(input: OfferDecisionInput) {
     });
   } catch (error) {
     if (error instanceof DomainError && (error.code === 'POLICY_DENIED' || error.code === 'BUDGET_EXCEEDED')) {
-      return { status: 'DECLINED' as const, code: error.code, ...bound };
+      return { status: 'DECLINED' as const, code: error.code as 'POLICY_DENIED' | 'BUDGET_EXCEEDED', ...bound };
     }
     throw error;
   }

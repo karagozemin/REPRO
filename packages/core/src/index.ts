@@ -42,7 +42,8 @@ export type CostModel = { compute: bigint; verifier: bigint; inference: bigint; 
 
 export function price(input: CostModel, maxBudget: bigint) {
   const cost = input.compute + input.verifier + input.inference + input.fees + input.contingency;
-  if (cost < 0n || input.targetMarginBps < 0n || input.targetMarginBps >= 10000n || maxBudget < 0n) throw new DomainError('INVALID_SPEC', 'Invalid cost model.');
+  if ([input.compute, input.verifier, input.inference, input.fees, input.contingency, input.minimumProfit, maxBudget].some(value => value < 0n) ||
+      input.targetMarginBps < 0n || input.targetMarginBps >= 10000n) throw new DomainError('INVALID_SPEC', 'Invalid cost model.');
   const denominator = 10000n - input.targetMarginBps;
   const marginPrice = (cost * 10000n + denominator - 1n) / denominator;
   const minimum = marginPrice > cost + input.minimumProfit ? marginPrice : cost + input.minimumProfit;
