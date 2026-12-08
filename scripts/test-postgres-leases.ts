@@ -36,10 +36,34 @@ async function main() {
       VALUES($1,$2,$3,'IN','CUSTOMER_RECEIPT','hedera:testnet','0.0.0',1,$4,0,'CONFIRMED','0.0.333','0.0.12345')`,
       [randomUUID(), jobId, `SYNTHETIC_WRONG_TARGET_${randomUUID()}`, `SYNTHETIC_${randomUUID()}`]);
     if (await claimJobInTransaction(client, 'worker-a', 30)) throw new Error('Payment to wrong recipient was accepted.');
+    const matchingTransferId = randomUUID();
+    const syntheticPaymentTx = '0.0.333-1796574225-123456789';
     await client.query(`INSERT INTO payment_transfers(id,job_id,operation_id,direction,classification,network,asset,amount_atomic,
       tx_id,transfer_index,confirmation_state,payer,payee)
       VALUES($1,$2,$3,'IN','CUSTOMER_RECEIPT','hedera:testnet','0.0.0',1,$4,0,'CONFIRMED','0.0.333','0.0.98765')`,
-      [randomUUID(), jobId, `SYNTHETIC_MATCH_${randomUUID()}`, `SYNTHETIC_${randomUUID()}`]);
+      [matchingTransferId, jobId, `SYNTHETIC_MATCH_${randomUUID()}`, syntheticPaymentTx]);
+    if (await claimJobInTransaction(client, 'worker-a', 30)) throw new Error('Unobserved payment record was accepted.');
+    await client.query(`INSERT INTO payment_chain_observations(transfer_id,network,asset,tx_id,transfer_index,
+      consensus_timestamp,amount_atomic,payer,payee,mirror_url)
+      VALUES($1,'hedera:testnet','0.0.0',$2,0,'1796574231.123456789',1,
+        '0.0.333','0.0.98765',$3)`, [matchingTransferId, syntheticPaymentTx,
+      `https://testnet.mirrornode.hedera.com/api/v1/transactions/${syntheticPaymentTx}`]);
+    await client.query('SAVEPOINT transfer_guard_probe');
+    try {
+      await client.query('UPDATE payment_transfers SET amount_atomic=2 WHERE id=$1', [matchingTransferId]);
+      throw new Error('Observed transfer mutation was accepted.');
+    } catch (error) {
+      if ((error as { code?: string }).code !== '23514') throw error;
+      await client.query('ROLLBACK TO SAVEPOINT transfer_guard_probe');
+    }
+    await client.query('SAVEPOINT observation_guard_probe');
+    try {
+      await client.query('UPDATE payment_chain_observations SET amount_atomic=2 WHERE transfer_id=$1', [matchingTransferId]);
+      throw new Error('Chain observation mutation was accepted.');
+    } catch (error) {
+      if ((error as { code?: string }).code !== '23514') throw error;
+      await client.query('ROLLBACK TO SAVEPOINT observation_guard_probe');
+    }
     const first = await claimJobInTransaction(client, 'worker-a', 30);
     if (!first || first.id !== jobId || first.recovered || first.leaseGeneration !== '1') throw new Error('First lease was not acquired.');
     const intent = await reserveExecutionIntentInTransaction(client, { jobId, workerId: 'worker-a', generation: '1', templateId: 'synthetic-template', templateBuildId: 'synthetic-build' });
@@ -78,7 +102,7 @@ async function main() {
     const outbox = await client.query<{ count: string }>('SELECT count(*) FROM outbox_events WHERE aggregate_id=$1', [jobId]);
     if (events.rows.length !== 2 || events.rows[0]?.event_type !== 'RUN_STARTED' || events.rows[1]?.event_type !== 'LEASE_RECOVERED' || outbox.rows[0]?.count !== '2') throw new Error('Lease audit or outbox event is incomplete.');
     if (!await completeSandboxCommandInTransaction(client, { jobId, workerId: 'worker-b', generation: '2', sandboxId: 'synthetic-sandbox-123', resultDigest: `sha256:${'f'.repeat(64)}` })) throw new Error('Recovered lease could not store an already obtained result digest.');
-    process.stdout.write('LEASE: PAYMENT GATE, FENCED RECOVERY, STABLE EXECUTION KEY, AMBIGUOUS COMMAND RESTART DENIED, EVENTS/OUTBOX RECORDED (SYNTHETIC ROLLBACK TEST)\n');
+    process.stdout.write('LEASE: UNOBSERVED PAYMENT DENIED, SYNTHETIC CHAIN OBSERVATION GATE, FENCED RECOVERY, STABLE EXECUTION KEY, AMBIGUOUS COMMAND RESTART DENIED (ROLLBACK TEST)\n');
   } finally { await client.query('ROLLBACK'); client.release(); await pool.end(); }
 }
 void main().catch(() => { process.stderr.write('Hosted job lease test failed; no connection details were logged.\n'); process.exitCode = 1; });

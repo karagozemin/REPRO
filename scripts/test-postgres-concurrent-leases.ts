@@ -24,15 +24,21 @@ async function main() {
       created_at timestamptz DEFAULT now(), payment_status text)`);
     await setup.query(`CREATE TABLE ${schema}.payment_transfers (job_id uuid, direction text, classification text,
       confirmation_state text, network text, asset text, amount_atomic numeric, payee text, payer text,
-      tx_id text, transfer_index integer)`);
+      tx_id text, transfer_index integer, id uuid)`);
+    await setup.query(`CREATE TABLE ${schema}.payment_chain_observations (transfer_id uuid, network text,
+      asset text, tx_id text, transfer_index integer, amount_atomic numeric, payer text, payee text)`);
     await setup.query(`CREATE TABLE ${schema}.job_events (job_id uuid, seq bigint, event_type text, lease_generation bigint)`);
     await setup.query(`CREATE TABLE ${schema}.outbox_events (id uuid, aggregate_id uuid, event_type text, payload jsonb)`);
     const quoteId = randomUUID();
     const jobId = randomUUID();
     await setup.query(`INSERT INTO ${schema}.quotes VALUES ($1,'hedera:testnet','0.0.0',1,'0.0.98765')`, [quoteId]);
     await setup.query(`INSERT INTO ${schema}.jobs(id,quote_id,state,payment_status) VALUES ($1,$2,'QUEUED','CONFIRMED')`, [jobId, quoteId]);
+    const transferId = randomUUID();
+    const syntheticTx = '0.0.333-1796574225-987654321';
     await setup.query(`INSERT INTO ${schema}.payment_transfers VALUES ($1,'IN','CUSTOMER_RECEIPT','CONFIRMED',
-      'hedera:testnet','0.0.0',1,'0.0.98765','0.0.333','SYNTHETIC_ROLLBACK_TEST',0)`, [jobId]);
+      'hedera:testnet','0.0.0',1,'0.0.98765','0.0.333',$2,0,$3)`, [jobId, syntheticTx, transferId]);
+    await setup.query(`INSERT INTO ${schema}.payment_chain_observations VALUES
+      ($1,'hedera:testnet','0.0.0',$2,0,1,'0.0.333','0.0.98765')`, [transferId, syntheticTx]);
 
     first = await pool.connect();
     second = await pool.connect();

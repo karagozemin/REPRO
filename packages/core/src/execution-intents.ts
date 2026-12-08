@@ -33,7 +33,11 @@ async function assertCurrentLease(client: pg.PoolClient, jobId: string, workerId
       AND t.confirmation_state='CONFIRMED' AND t.network=q.network AND t.asset=q.asset
       AND t.amount_atomic=q.price_atomic AND t.payee=q.pay_to
       AND t.payer IS NOT NULL AND t.payer<>'' AND t.payer<>t.payee
-      AND t.tx_id IS NOT NULL AND t.tx_id<>'' AND t.transfer_index IS NOT NULL AND t.transfer_index>=0)
+      AND t.tx_id IS NOT NULL AND t.tx_id<>'' AND t.transfer_index IS NOT NULL AND t.transfer_index>=0
+      AND EXISTS (SELECT 1 FROM payment_chain_observations o WHERE o.transfer_id=t.id
+        AND o.network=t.network AND o.asset=t.asset AND o.tx_id=t.tx_id
+        AND o.transfer_index=t.transfer_index AND o.amount_atomic=t.amount_atomic
+        AND o.payer=t.payer AND o.payee=t.payee))
     FOR UPDATE OF j`,
   [jobId, workerId, generation]);
   if (lease.rowCount !== 1) throw new DomainError('POLICY_DENIED', 'Execution lease is unavailable or stale.');
