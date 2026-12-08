@@ -21,7 +21,7 @@ The present release proves several components of that loop without pretending th
 | Specification and execution | Immutable owned fixture; read-only admission of public GitHub commits; operator-run pinned REPRO test in E2B | Public untrusted-repository execution is disabled |
 | Evidence | Canonical SHA-256 receipt digest, Ed25519 signature, JSON verifier, two public receipt pages with live HCS checks | Operator attestations do not prove independent execution; new fixture receipts are not automatically anchored |
 | Identity | `repro.eth` and three subnames resolve on Sepolia through the verified original ENSv2 hierarchy | No validated service endpoint, signed provider metadata, or procurement |
-| Hedera | Real testnet account, confirmed topic creation, and two confirmed receipt commitments on topic `0.0.11765207` | No customer payment, paid input, settlement or realized revenue |
+| Hedera | Real testnet account, confirmed topic creation, two confirmed receipt commitments on topic `0.0.11765207`, and a read-only exact HBAR transfer check of historical testnet funding | No customer payment, paid input, settlement or realized revenue; funding is not revenue |
 | Economics and storage | Integer fixture pricing/decline, spend-policy guards, hosted PostgreSQL migrations, journal and lease tests, operator-only treasury read | No paid job rows or chain-reconciled financial statements |
 | x402 | Live Blocky402 `/supported` discovery in the [Network view](https://repro-fawn-mu.vercel.app/network) and Hedera SDK payment-requirement compatibility probe | No payment payload was verified or settled |
 
@@ -109,6 +109,8 @@ pnpm build
 ```
 
 `pnpm test:db` runs hosted PostgreSQL journal, lease, provider replay and customer quote scenarios inside rolled-back transactions. `pnpm check:prerequisites` reads ENS and facilitator readiness without printing secrets. `pnpm probe:x402` constructs a synthetic SDK requirement but does **not** charge anyone. `pnpm verify-receipt evidence/remote-pass-hcs-receipt-2026-12-07.json` checks an actual signed and HCS-anchored artifact. `pnpm run:pinned-e2b <reviewed-spec.json> --execute` is an operator action that creates a real E2B sandbox and can incur usage; it is deliberately separate from the public web route. [Deployment](docs/deployment.md) documents Vercel setup and server-only secrets.
+
+`pnpm probe:hedera-payment` performs a read-only exact transfer check on historical testnet funding and rejects the real HCS topic-creation transaction as a payment. Its result is [recorded here](evidence/hedera-funding-payment-probe-2026-12-08.json). It neither calls x402 settlement nor books customer revenue.
 
 ## Economics, security and release gates
 

@@ -20,6 +20,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Pure customer-quote signer/verifier binds an accepted signed offer to immutable spec, separate treasury target, price, policy, expiry and refund rule. Only synthetic test vectors exist; no production quote is issued.
 - [x] Defined assertion comparator reports agreement, mismatch, missing outcomes and runtime differences on synthetic job-bound reports; it is not yet wired to a live signed verifier result.
 - [x] Live Blocky402 Hedera testnet v2 `exact` support discovery, read-only public Network view and SDK payment-requirement compatibility probe. No payment has been verified or settled.
+- [x] Read-only Hedera mirror transfer checker matched one real testnet funding transaction and rejected actual HCS topic creation as payment; neither proves customer revenue or x402 settlement.
 
 ## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19
 
@@ -33,6 +34,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [ ] Obtain a fresh signed provider offer and validate expiry, key, capability, affiliation and settlement asset; connect the typed planner to a model without giving it spend authority.
 - [ ] Connect the tested customer-quote signer and durable insert to a live provider offer, dedicated production signing key and atomic reservation. Demonstrate a real high-cost decline before any payment.
 - [ ] Implement x402 v2 payment-required, verify and settle with durable idempotency. Match a confirmed Hedera transfer to one unrelated customer, one quote and one job before queuing. Query ambiguous settlement before retry; never re-charge polling.
+- [ ] Connect the strict native HBAR mirror checker to a durable payment reconciliation service before any worker can execute. Record consensus timestamp and transfer identity; classify testnet funding and builder-controlled transfers outside external revenue.
 - [ ] Enforce per-job/day caps, allowed recipient/asset/network, reserve floor, pause and approval threshold at an independent signing boundary; atomically reserve funds in PostgreSQL.
 - [ ] Reconcile actual inbound transfers, refunds, outbound purchases, chain fees and externally funded compute costs. Separate testnet funding, same-operator transfers and external customer receipts. Add a per-asset ledger and per-job margin only when those records exist.
 - [ ] Implement quoted failure/refund policy and an actual once-only refund path with original-payment linkage.

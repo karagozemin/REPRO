@@ -20,6 +20,7 @@
     "anchor:fixture": "tsx scripts/anchor-fixture-receipt.ts",
     "anchor:receipt": "tsx scripts/anchor-fixture-receipt.ts",
     "inspect:hedera": "tsx scripts/inspect-hedera-account.ts",
+    "probe:hedera-payment": "tsx scripts/probe-hedera-payment.ts",
     "db:migrate": "tsx scripts/migrate.ts",
     "test:db": "tsx scripts/test-postgres-journal.ts && tsx scripts/test-postgres-leases.ts && tsx scripts/test-postgres-concurrent-leases.ts && tsx scripts/test-postgres-provider-claims.ts && tsx scripts/test-postgres-customer-quotes.ts"
   },

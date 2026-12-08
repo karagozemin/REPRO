@@ -86,6 +86,7 @@ Five answers must stay distinct:
 | E2B execution | Ephemeral microVM, private template/build ID checked before source upload, outbound internet disabled, private inbound traffic requested, regular-file-only extractor, selected Node test path, command timeout, 64 KiB output cap, cleanup path | Build ID is provider metadata rather than OCI image digest; ingress denial has not been independently probed, and provider isolation/teardown remain trust assumptions |
 | Web → ENSv2 | viem live read; verify official Sepolia root when the canonical proxy reports a different root; require nonzero resolver/context | Missing records return unavailable; no hardcoded endpoint substitute or provider purchase |
 | Web → Hedera mirror | Canonical configured testnet mirror and topic; actual message/transaction fetched for public receipts | Mirror failure reports unavailable; no stored chain state presented as fresh confirmation |
+| Candidate HBAR transfer → mirror | Read-only exact transaction, transfer index, payer/payee and tinybar amount check against official testnet mirror | Funding is not revenue; checker is not yet connected to durable payment admission or a worker |
 | Operator → hosted DB | Bearer auth, no-store responses, read-only repeatable-read treasury snapshot | No reconciled revenue, per-job margin or liabilities until confirmed transfers exist |
 | Keys → execution | Receipt key and operator token are server-only; Hedera payment key stays out of Vercel and E2B | Separate signer service, rotation and durable policy enforcement are not built |
 
