@@ -21,6 +21,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Defined assertion comparator reports agreement, mismatch, missing outcomes and runtime differences on synthetic job-bound reports; it is not yet wired to a live signed verifier result.
 - [x] Live Blocky402 Hedera testnet v2 `exact` support discovery, read-only public Network view and SDK payment-requirement compatibility probe. No payment has been verified or settled.
 - [x] Read-only Hedera mirror transfer checker matched one real testnet funding transaction and rejected actual HCS topic creation as payment; neither proves customer revenue or x402 settlement.
+- [x] Operator-only `/jobs` reads actual hosted job rows with pagination and recorded event, transfer, execution and receipt references. A hosted probe observed zero jobs plus 403/400/404 negative responses; no paid-job timeline is claimed.
 
 ## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19
 
@@ -51,7 +52,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 
 ## 4. Product, observability and governance — FR-18, FR-23 through FR-26
 
-- [ ] Build `/jobs`, job timeline and `/policies` on durable records; expose explicit loading/unavailable/empty states, actual explorer links and accessible keyboard flows.
+- [ ] Extend the operator `/jobs` recorded-event view into a complete paid-job timeline once real state transitions exist; build `/policies` on durable records, add actual explorer links and complete keyboard/assistive-technology review.
 - [ ] Add structured redacted audit events, queue health, failure classes and chain reconciliation alerts. Review mobile and assistive-technology behavior.
 - [ ] Verify current official Bloxchain network/contract/SDK support, then implement a **separate EVM reserve** with actual allowed and rejected governed-account actions. Document roles, policy, explorer evidence and feedback before selecting that sponsor.
 - [ ] Evaluate optional ERC-8004/HCS-14 identity only against official deployed standards and actual resolution evidence.
