@@ -25,6 +25,10 @@ Distinct REPRO-operated Hedera testnet account [`0.0.11799043`](https://testnet.
 
 Separate Vercel project `repro-verifier` was connected to the official GitHub repository and deployed at https://repro-verifier.vercel.app. Initial deployment `dpl_4DhCt9R9KPw1MY4ngZDAsof5tjzZ` reached READY; the later human-facing page deployment `dpl_nRkJ9UEtpuLWweVuzZepMktXio2S` also reached READY. Public capabilities at `/api/verifier/capabilities` report `SAME_OPERATOR`, `NOT_ENABLED` payment, account `0.0.11799043` and the expected signer key ID. Anonymous `/api/verifier/observe` returned 403; an authorized production request ran real E2B sandbox `i4l8en9utbpwpp9ct3tq9`, returned 201 and a locally verified signed PASS diagnostic. [Evidence JSON](../evidence/verifier-production-2026-12-09.json) has no credentials. Public `/verifier` returned 200 and showed the account, affiliation and disabled payment state. There is still no paid verifier purchase or ENS endpoint record.
 
+## Affiliated x402 rail probe — confirmed 9 December 2026
+
+A local one-shot script signed an `exact` Hedera testnet payment from agent `0.0.11764517` to the separate REPRO-operated verifier `0.0.11799043`. Blocky402 returned a valid payer and a successful settlement. [Mirror transaction `0.0.7162784-1796824926-302043676`](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.7162784-1796824926-302043676) reports `SUCCESS`, `100000` tinybar to the verifier and a separate sponsored network fee paid by facilitator `0.0.7162784`; [evidence JSON](../evidence/x402-affiliated-transfer-2026-12-09.json) records the exact inspected transfer index and consensus timestamp. This is a same-operator transfer used to test the payment rail. It is not a customer payment, paid verifier result, job cost or revenue. No payment API was enabled in either deployment.
+
 ## Unpaid fixture receipt commitment — confirmed 7 December 2026
 
 - Receipt: [`evidence/owned-fixture-hcs-2026-12-07.json`](../evidence/owned-fixture-hcs-2026-12-07.json); operator-published [public key and topic](receipt-trust-roots.json).

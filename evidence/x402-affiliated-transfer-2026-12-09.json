@@ -1,0 +1,28 @@
+{
+  "kind": "AFFILIATED_X402_TESTNET_RAIL_PROBE",
+  "classification": "SAME_OPERATOR_INTERNAL_TRANSFER",
+  "customerRevenue": false,
+  "paidVerificationJob": false,
+  "x402Version": 2,
+  "scheme": "exact",
+  "network": "hedera:testnet",
+  "asset": "0.0.0",
+  "payer": "0.0.11764517",
+  "payee": "0.0.11799043",
+  "feePayer": "0.0.7162784",
+  "amountAtomic": "100000",
+  "facilitatorVerified": true,
+  "facilitatorSettled": true,
+  "transactionId": "0.0.7162784-1796824926-302043676",
+  "mirror": {
+    "state": "CONFIRMED",
+    "transactionId": "0.0.7162784-1796824926-302043676",
+    "transferIndex": 3,
+    "consensusTimestamp": "1796824931.457254104",
+    "payer": "0.0.11764517",
+    "payee": "0.0.11799043",
+    "amountAtomic": "100000",
+    "mirrorUrl": "https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.7162784-1796824926-302043676"
+  },
+  "observedAt": "2026-12-09T14:03:50.323Z"
+}

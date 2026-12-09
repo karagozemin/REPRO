@@ -32,4 +32,21 @@ describe('synthetic Hedera HBAR mirror response validation', () => {
     value.transactions[0]!.transfers.push({ account: '0.0.3', amount: -1, is_approval: false });
     expect(parseHbarTransferResponse(value, expected, mirrorUrl).state).toBe('INVALID');
   });
+
+  it('accepts only an exact sponsored x402 transfer with a separate fee debit and credit', () => {
+    const sponsored = { transactions: [{ transaction_id: expected.transactionId,
+      name: 'CRYPTOTRANSFER', nonce: 0, scheduled: false, result: 'SUCCESS',
+      consensus_timestamp: '1796570890.502737104', token_transfers: [],
+      transfers: [
+        { account: '0.0.802', amount: 414250, is_approval: false },
+        { account: '0.0.7162784', amount: -414250, is_approval: false },
+        { account: expected.payer, amount: -100000000000, is_approval: false },
+        { account: expected.payee, amount: 100000000000, is_approval: false },
+      ] }] };
+    const sponsoredExpected = { ...expected, transferIndex: 3, feePayer: '0.0.7162784' };
+    expect(parseHbarTransferResponse(sponsored, sponsoredExpected, mirrorUrl).state).toBe('CONFIRMED');
+    expect(parseHbarTransferResponse(sponsored, { ...sponsoredExpected, feePayer: '0.0.9' }, mirrorUrl).state).toBe('INVALID');
+    sponsored.transactions[0]!.transfers[1]!.amount = -414251;
+    expect(parseHbarTransferResponse(sponsored, sponsoredExpected, mirrorUrl).state).toBe('INVALID');
+  });
 });

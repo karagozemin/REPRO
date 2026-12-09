@@ -19,11 +19,12 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Pure signed-offer economic evaluator binds provider payment target and forecasts atomic-unit price/margin against customer budget and spend policy. Test offers are synthetic; no live customer quote is signed.
 - [x] Pure customer-quote signer/verifier binds an accepted signed offer to immutable spec, separate treasury target, price, policy, expiry and refund rule. Only synthetic test vectors exist; no production quote is issued.
 - [x] Defined assertion comparator reports agreement, mismatch, missing outcomes and runtime differences on synthetic job-bound reports; it is not yet wired to a live signed verifier result.
-- [x] Live Blocky402 Hedera testnet v2 `exact` support discovery, read-only public Network view and SDK payment-requirement compatibility probe. No payment has been verified or settled.
+- [x] Live Blocky402 Hedera testnet v2 `exact` support discovery and SDK compatibility. A one-shot **same-operator** 100000-tinybar x402 transfer from agent to verifier was verified, settled and confirmed on the mirror. This is not customer revenue or a paid verifier result.
 - [x] Read-only Hedera mirror transfer checker matched one real testnet funding transaction and rejected actual HCS topic creation as payment; neither proves customer revenue or x402 settlement.
 - [x] Operator-only `/jobs` reads actual hosted job rows with pagination and recorded event, transfer, execution and receipt references. A hosted probe observed zero jobs plus 403/400/404 negative responses; no paid-job timeline is claimed.
 - [x] Operator-only `/policies` reads hosted policy history, rejects stale edits and offers an audited pause. Hosted rollback tests passed; production still has zero policy rows and no spend signer.
 - [x] Created a separate Hedera testnet verifier account and local Ed25519 signer; a real operator-only E2B owned-fixture diagnostic was signed and locally checked. `SAME_OPERATOR`, unpaid and not yet ENS-published.
+- [x] Pure bounded fallback chooser verifies signed alternate offers, attempt count, remaining budget and policy; six tests pass. No second live verifier or persisted attempt exists.
 
 ## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19
 
@@ -36,7 +37,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 
 - [ ] Obtain a fresh signed provider offer and validate expiry, key, capability, affiliation and settlement asset; connect the typed planner to a model without giving it spend authority.
 - [ ] Connect the tested customer-quote signer and durable insert to a live provider offer, dedicated production signing key and atomic reservation. Demonstrate a real high-cost decline before any payment.
-- [ ] Implement x402 v2 payment-required, verify and settle with durable idempotency. Match a confirmed Hedera transfer to one unrelated customer, one quote and one job before queuing. Query ambiguous settlement before retry; never re-charge polling.
+- [ ] Implement public x402 v2 payment-required, verify and settle with durable idempotency. The one-shot internal rail probe is confirmed, but is not a purchase endpoint. Match a confirmed Hedera transfer to one unrelated customer, one quote and one job before queuing. Query ambiguous settlement before retry; never re-charge polling.
 - [x] Connect the strict native HBAR mirror checker to an immutable PostgreSQL observation and require it for claim/intent admission. Live testnet funding was reconciled only in a temporary schema; synthetic payment observations in rollback tests are not production chain evidence.
 - [ ] Deploy payment ingestion/reconciliation after actual x402 settlement, then prove a genuine independently controlled customer payment, immutable quote/job binding and payer control. Keep funding and builder-controlled transfers outside external revenue.
 - [ ] Enforce per-job/day caps, allowed recipient/asset/network, reserve floor, pause and approval threshold at an independent signing boundary; atomically reserve funds in PostgreSQL.

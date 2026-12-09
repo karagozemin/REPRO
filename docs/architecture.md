@@ -6,7 +6,7 @@
 
 REPRO's intended product is an evidence receipt for a statement of the form: “At immutable commit **C**, under execution profile **P**, selector **S** produced outcome **O**.” A portable receipt binds specification, observation, digest, signer, and optional confirmed chain commitment. The recipient can check integrity without trusting a dashboard session. The verdict and the service-delivery state are separate: a FAIL can be the correct delivered outcome.
 
-Current public evidence covers REPRO-owned fixture runs and two already published operator receipts. The economic lifecycle is still incomplete: there is no customer payment, purchased verifier input, or completed paid job. A signature authenticates the operator's claim; HCS confirms a commitment to that claim. Neither independently establishes the truth of the underlying execution.
+Current public evidence covers REPRO-owned fixture runs and two already published operator receipts. A separate one-shot x402 probe also settled a same-operator Hedera testnet transfer from the REPRO agent to its affiliated verifier. The economic lifecycle is still incomplete: there is no unrelated customer payment, purchased verifier output, or completed paid job. A signature authenticates the operator's claim; HCS confirms a commitment to that claim. Neither independently establishes the truth of the underlying execution.
 
 ## Current deployed and operator architecture
 
@@ -38,10 +38,14 @@ flowchart LR
   Ops --> E2B
   Operator[Separate operator CLI] --> E2B
   Operator --> HCS[HCS topic 0.0.11765207]
+  Operator --> X402[Blocky402 one-shot internal rail probe]
+  X402 --> Mirror
   HCS --> Mirror
 ```
 
 The deployed Next.js app serves the public interface, signed **free fixture** runs, receipt upload verification, the two stable public proof pages, live ENS reads, live Hedera mirror reads, live x402 facilitator support discovery, read-only GitHub admission, and operator-authenticated jobs, treasury and E2B smoke endpoints. `apps/api` is a local Fastify fixture API and receipt CLI, not a separate production service. The pinned GitHub archive runner and HCS submitter are operator CLI paths, not public purchase endpoints. The hosted PostgreSQL migrations are applied, but the public fixture path does not write jobs or receipts to the database.
+
+The one-shot x402 probe used the agent's local ECDSA key, the SDK-native Hedera `exact` requirement, facilitator verification and settlement, then a strict mirror-node check of the exact 100000-tinybar transfer and separately sponsored fee. The [confirmed transaction](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.7162784-1796824926-302043676) is classified `SAME_OPERATOR_INTERNAL_TRANSFER` in the [evidence artifact](../evidence/x402-affiliated-transfer-2026-12-09.json). The payment key never entered Vercel or E2B. This probe did not issue a quote, buy verifier output, create a job or post revenue.
 
 The public explorer ships two committed JSON artifacts from `evidence/`. For each request it verifies the canonical digest and Ed25519 signature against the [operator-published key](receipt-trust-roots.json), then asks the canonical Hedera mirror for the actual HCS message and transaction. It returns an unavailable chain state if live verification cannot complete. New fixture runs produce downloadable, session-local receipts; they do not silently inherit the historical HCS anchors.
 
@@ -86,7 +90,7 @@ Five answers must stay distinct:
 | E2B execution | Ephemeral microVM, private template/build ID checked before source upload, outbound internet disabled, private inbound traffic requested, regular-file-only extractor, selected Node test path, command timeout, 64 KiB output cap, cleanup path | Build ID is provider metadata rather than OCI image digest; ingress denial has not been independently probed, and provider isolation/teardown remain trust assumptions |
 | Web → ENSv2 | viem live read; verify official Sepolia root when the canonical proxy reports a different root; require nonzero resolver/context | Missing records return unavailable; no hardcoded endpoint substitute or provider purchase |
 | Web → Hedera mirror | Canonical configured testnet mirror and topic; actual message/transaction fetched for public receipts | Mirror failure reports unavailable; no stored chain state presented as fresh confirmation |
-| Candidate HBAR transfer → mirror → DB | Exact live transaction, transfer index, payer/payee and tinybar amount check; immutable observation stored after row recheck | Funding is not revenue; no live x402 customer ingestion or deployed worker; a future worker must recheck chain before execution |
+| Candidate HBAR transfer → mirror → DB | Exact live transaction, transfer index, payer/payee and tinybar amount check; optional sponsored fee rows checked separately; immutable observation stored after row recheck | Funding and same-operator payments are not revenue; no live x402 customer ingestion or deployed worker; a future worker must recheck chain before execution |
 | Operator → hosted DB | Bearer auth, no-store responses, read-only repeatable-read treasury snapshot | No reconciled revenue, per-job margin or liabilities until confirmed transfers exist |
 | Keys → execution | Receipt key and operator token are server-only; Hedera payment key stays out of Vercel and E2B | Separate signer service, rotation and durable policy enforcement are not built |
 
@@ -103,6 +107,8 @@ Hosted PostgreSQL 18 has migrations `0001_core.sql` through `0008_policy_history
 Operator policy history now has a narrow deployed boundary: `/api/policies` reads and appends hosted `policy_versions` under operator authentication, an expected-version check rejects stale edits, and the database prevents changing or deleting revisions and their audit events. `/api/policies/pause` appends a paused revision. These records configure intended limits only; no production policy row, independent signer, balance reservation or payment authority is connected.
 
 An affiliated verifier identity now exists as a separate Hedera testnet account `0.0.11799043` with a distinct ECDSA payment key and Ed25519 diagnostic signer. The separate `repro-verifier` Vercel project uses its own signer and operator token. Its operator-only route ran the fixed owned arithmetic in real E2B sandboxes locally and in production under the pinned template build, observed denied outbound HTTP, and returned signed PASS diagnostics checked against public capability metadata. The diagnostic schema deliberately has no customer quote or payment reference. It is not a paid provider result or independent corroboration. A verified human-facing URL is ready for an owner-approved ENSv2 web record; procurement remains disabled until on-chain read-back, a live key binding and a paid result pipeline exist.
+
+`fallback.ts` is a deterministic decision boundary for a future second verifier: it checks fresh signed offers against the immutable spec, excludes already tried providers, enforces a maximum of three attempts, and applies both the unspent provider budget and active spending policy. It cannot send money or record an attempt. No live alternate verifier or reservation has been connected, so it is not a working fallback path.
 
 The next diagram is the **target design, not an active payment flow**. Each transition needs a durable operation ID, an auditable decision and the negative tests described in the PRD.
 

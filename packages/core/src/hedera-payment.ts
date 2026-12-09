@@ -8,6 +8,7 @@ const amountPattern = /^[1-9]\d*$/;
 export type HbarTransferExpectation = {
   network: 'hedera:testnet'; asset: '0.0.0'; transactionId: string;
   transferIndex: number; payer: string; payee: string; amountAtomic: string;
+  feePayer?: string;
 };
 
 export type HbarTransferInspection =
@@ -22,6 +23,8 @@ function validExpectation(expected: HbarTransferExpectation) {
   if (expected.network !== 'hedera:testnet' || expected.asset !== '0.0.0' ||
     !transactionPattern.test(expected.transactionId) || !accountPattern.test(expected.payer) ||
     !accountPattern.test(expected.payee) || expected.payer === expected.payee ||
+    (expected.feePayer !== undefined && (!accountPattern.test(expected.feePayer) ||
+      expected.feePayer === expected.payer || expected.feePayer === expected.payee)) ||
     !Number.isSafeInteger(expected.transferIndex) || expected.transferIndex < 0 ||
     !amountPattern.test(expected.amountAtomic))
     throw new DomainError('INVALID_SPEC', 'Invalid native HBAR transfer expectation.');
@@ -52,8 +55,15 @@ export function parseHbarTransferResponse(value: unknown, expected: HbarTransfer
   const payerRows = rows.filter(row => row.account === expected.payer);
   if (payeeRows.length !== 1 || payerRows.length !== 1 || payeeRows[0]!.index !== expected.transferIndex ||
     BigInt(payeeRows[0]!.row.amount as number) !== BigInt(expected.amountAtomic) ||
-    BigInt(payerRows[0]!.amount as number) > -BigInt(expected.amountAtomic) ||
-    rows.some(row => (row.amount as number) < 0 && row.account !== expected.payer)) return { state: 'INVALID' };
+    BigInt(payerRows[0]!.amount as number) !== -BigInt(expected.amountAtomic)) return { state: 'INVALID' };
+  const otherRows = rows.filter(row => row.account !== expected.payer && row.account !== expected.payee);
+  if (expected.feePayer) {
+    const sponsoredDebit = otherRows.filter(row => row.account === expected.feePayer);
+    const feeCredits = otherRows.filter(row => row.account !== expected.feePayer);
+    if (otherRows.length !== 2 || sponsoredDebit.length !== 1 || feeCredits.length !== 1 ||
+      (sponsoredDebit[0]!.amount as number) >= 0 ||
+      (feeCredits[0]!.amount as number) !== -(sponsoredDebit[0]!.amount as number)) return { state: 'INVALID' };
+  } else if (otherRows.length !== 0) return { state: 'INVALID' };
   const sum = rows.reduce((total, row) => total + BigInt(row.amount as number), 0n);
   if (sum !== 0n) return { state: 'INVALID' };
   return { state: 'CONFIRMED', transactionId: expected.transactionId,
