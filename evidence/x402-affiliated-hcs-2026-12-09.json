@@ -1,0 +1,27 @@
+{
+  "kind": "AFFILIATED_X402_HCS_EVENT",
+  "event": {
+    "schemaVersion": "1.0",
+    "event": "SAME_OPERATOR_X402_TRANSFER",
+    "classification": "INTERNAL_TRANSFER",
+    "network": "hedera:testnet",
+    "asset": "0.0.0",
+    "transferTransactionId": "0.0.7162784-1796824926-302043676",
+    "payer": "0.0.11764517",
+    "payee": "0.0.11799043",
+    "amountAtomic": "100000",
+    "evidenceHash": "sha256:b62f751ab20dc21893de6239d05f285dd244c9c756549813b7386dc0cf2b4f75"
+  },
+  "eventHash": "sha256:76a5d100c71df13acf1f7fad21bcb4b027275c756fd9231954db21c47496c8b9",
+  "anchor": {
+    "network": "hedera:testnet",
+    "sequenceNumber": 3,
+    "transactionId": "0.0.11764517-1796825388-098894584",
+    "consensusTimestamp": "1796825395.215354362",
+    "topicId": "0.0.11765207"
+  },
+  "mirrorVerification": "CONFIRMED",
+  "customerRevenue": false,
+  "paidVerificationJob": false,
+  "observedAt": "2026-12-09T14:09:57.411Z"
+}

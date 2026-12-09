@@ -1,4 +1,4 @@
-import { DomainError } from './index.js';
+import { DomainError } from './index.ts';
 
 const accountPattern = /^\d+\.\d+\.\d+$/;
 const transactionPattern = /^\d+\.\d+\.\d+-\d+-\d+$/;
