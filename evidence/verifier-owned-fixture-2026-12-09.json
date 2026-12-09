@@ -1,0 +1,37 @@
+{
+  "service": "REPRO_VERIFIER",
+  "mode": "OPERATOR_OWNED_FIXTURE_OBSERVATION",
+  "affiliation": "SAME_OPERATOR",
+  "paymentStatus": "NOT_APPLICABLE",
+  "accountId": "0.0.11799043",
+  "signatureVerified": true,
+  "environment": {
+    "pythonVersion": "Python 3.11.6",
+    "outboundHttpDenied": true
+  },
+  "diagnostic": {
+    "payload": {
+      "schemaVersion": "1.0",
+      "mode": "OPERATOR_OWNED_FIXTURE_OBSERVATION",
+      "providerName": "verifier.repro.eth",
+      "affiliation": "SAME_OPERATOR",
+      "paymentStatus": "NOT_APPLICABLE",
+      "specHash": "sha256:ce7b86dd7d4a1875c4113ddff087b99f9522806210c0718a2fe94f7313756323",
+      "fixtureDigest": "sha256:5283a0095fd39808cf5f45763dd69384449cfb1cfd583a265a8da9e47854270b",
+      "selector": "passes",
+      "verdict": "PASS",
+      "actual": 4,
+      "expected": 4,
+      "outputHash": "sha256:1e299c073acd71b5ea148eb6281fc5f9c553503eb2be62e96c43c4a6cb4e0cf8",
+      "environmentHash": "sha256:2b690ae8d1450bdd3eba4c5b2c26916b02596c60a7ed35a15cbe9c0ddc47a1c9",
+      "sandboxId": "iickankkpy8tlhd3vty1t",
+      "templateId": "1j8l525ruuixtthg21bj",
+      "templateBuildId": "937ee4b6-ea7c-4312-a839-a658e30d3e9b",
+      "observedAt": "2026-12-09T01:11:15.401Z",
+      "signerKeyId": "sha256:d5b47e5c22fb03c46112d4051a1da1ea92c5e3c0092472118fa5d4f27d468f31"
+    },
+    "payloadHash": "sha256:24d9db956a6680d7aea504fec733263b53f808be3847dbe7fe6b0b0b618e7b60",
+    "publicKey": "MCowBQYDK2VwAyEAP4GhwxhMhDJqpmb2iwIHSjXUGaLPvY755jKhL-f7DbQ",
+    "signature": "64UHleme0p9UDWcIZekg2Elf1q_jc_F6vdy80alfNKWCWGIQbPom1Bgr3sTQQwXAqtcZZIeOf_hy-bZBEUOzBA"
+  }
+}

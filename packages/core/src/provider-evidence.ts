@@ -1,4 +1,4 @@
-import { createPublicKey, verify } from 'node:crypto';
+import { createPublicKey, sign, verify, type KeyObject } from 'node:crypto';
 import type pg from 'pg';
 import { z } from 'zod';
 import { canonical, digest, DomainError } from './index.ts';
@@ -18,6 +18,48 @@ const resultEnvelope = z.object({ payload: resultPayload, payloadHash: hash, pub
 export type ProviderIdentity = z.infer<typeof identitySchema>;
 export type VerifiedProviderQuote = { payload: z.infer<typeof quotePayload>; payloadHash: string };
 export type VerifiedProviderResult = { payload: z.infer<typeof resultPayload>; payloadHash: string };
+export type ProviderEnvelope = { payload: z.infer<typeof quotePayload> | z.infer<typeof resultPayload>;
+  payloadHash: string; publicKey: string; signature: string };
+
+function signProviderPayload<T extends z.infer<typeof quotePayload> | z.infer<typeof resultPayload>>(
+  payload: T, signer: { privateKey: KeyObject; publicKey: string }, kind: 'QUOTE' | 'RESULT') {
+  if (signer.privateKey.asymmetricKeyType !== 'ed25519' ||
+    createPublicKey(signer.privateKey).export({ type: 'spki', format: 'der' }).toString('base64url') !== signer.publicKey)
+    throw new DomainError('INVALID_SIGNER', 'Provider signing key does not match its public identity.');
+  const payloadHash = digest(canonical(payload));
+  return { payload, payloadHash, publicKey: signer.publicKey,
+    signature: sign(null, Buffer.concat([Buffer.from(`REPRO-PROVIDER-${kind}-v1\0`), Buffer.from(payloadHash)]),
+      signer.privateKey).toString('base64url') };
+}
+
+export function issueProviderQuote(input: { identity: ProviderIdentity; jobSpecHash: string;
+  quoteId: string; priceAtomic: string; now: Date; signer: { privateKey: KeyObject; publicKey: string } }) {
+  const issuedAt = input.now.toISOString();
+  const payload = quotePayload.parse({ schemaVersion: '1.0', providerName: input.identity.name,
+    jobSpecHash: input.jobSpecHash, signerKeyId: digest(input.signer.publicKey), issuedAt,
+    expiresAt: new Date(input.now.getTime() + 300_000).toISOString(), quoteId: input.quoteId,
+    affiliation: input.identity.affiliation, network: 'hedera:testnet', asset: '0.0.0',
+    payTo: input.identity.paymentTarget, priceAtomic: input.priceAtomic });
+  const envelope = signProviderPayload(payload, input.signer, 'QUOTE');
+  verifyProviderQuote(envelope, { identity: input.identity, jobSpecHash: input.jobSpecHash, now: input.now });
+  return envelope;
+}
+
+export function issueProviderResult(input: { identity: ProviderIdentity; jobSpecHash: string;
+  quoteId: string; resultId: string; verdict: 'PASS' | 'FAIL' | 'INCONCLUSIVE';
+  outputHash: string; environmentHash: string; now: Date;
+  signer: { privateKey: KeyObject; publicKey: string } }) {
+  const issuedAt = input.now.toISOString();
+  const payload = resultPayload.parse({ schemaVersion: '1.0', providerName: input.identity.name,
+    jobSpecHash: input.jobSpecHash, signerKeyId: digest(input.signer.publicKey), issuedAt,
+    expiresAt: new Date(input.now.getTime() + 300_000).toISOString(), resultId: input.resultId,
+    quoteId: input.quoteId, verdict: input.verdict, outputHash: input.outputHash,
+    environmentHash: input.environmentHash });
+  const envelope = signProviderPayload(payload, input.signer, 'RESULT');
+  verifyProviderResult(envelope, { identity: input.identity, jobSpecHash: input.jobSpecHash,
+    quoteId: input.quoteId, now: input.now });
+  return envelope;
+}
 
 function checkFreshness(issuedAt: string, expiresAt: string, now: Date) {
   const issued = Date.parse(issuedAt);

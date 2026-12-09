@@ -17,6 +17,10 @@ The operator built `repro-node-builtin-test-v1` in E2B using the provider Templa
 - Agent account: `0.0.11764517`. Mirror-node account lookup showed an ECDSA key matching the configured private key and a non-deleted account. Key material is not recorded here.
 - HCS topic: `0.0.11765207`, created by account `0.0.11764517`. Creation transaction: `0.0.11764517@1796574225.178989752`; [mirror transaction](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796574225-178989752) returned `CONSENSUSCREATETOPIC`, `SUCCESS`, entity `0.0.11765207`, consensus timestamp `1796574231.659544104`, charged fee `59733587` tinybar.
 
+## Affiliated verifier account — confirmed 9 December 2026
+
+Distinct REPRO-operated Hedera testnet account [`0.0.11799043`](https://testnet.mirrornode.hedera.com/api/v1/accounts/0.0.11799043) was created by [transaction `0.0.11764517@1796778358.458417989`](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796778358-458417989), which the mirror reports `SUCCESS` with entity `0.0.11799043`. Initial funding was 1 HBAR from the REPRO treasury and the actual charged create fee was `105086906` tinybars. The account public key matched the separate ECDSA key in the local, Git-ignored `.env`. A prior [fee-capped attempt](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11764517-1796778261-065357970) failed `INSUFFICIENT_TX_FEE` and created no account. The associated distinct Ed25519 diagnostic signer key ID is `sha256:d5b47e5c22fb03c46112d4051a1da1ea92c5e3c0092472118fa5d4f27d468f31`. This is an affiliated service identity; no paid verifier input, independent operation or ENS key record is claimed.
+
 ## Unpaid fixture receipt commitment — confirmed 7 December 2026
 
 - Receipt: [`evidence/owned-fixture-hcs-2026-12-07.json`](../evidence/owned-fixture-hcs-2026-12-07.json); operator-published [public key and topic](receipt-trust-roots.json).

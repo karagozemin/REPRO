@@ -1,7 +1,7 @@
 import { sign } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { canonical, digest, newSigner } from './index.ts';
-import { verifyProviderQuote, verifyProviderResult } from './provider-evidence.ts';
+import { issueProviderQuote, issueProviderResult, verifyProviderQuote, verifyProviderResult } from './provider-evidence.ts';
 
 const signer = newSigner();
 const identity = { name: 'verifier.repro.eth', publicKey: signer.publicKey, paymentTarget: '0.0.12345', affiliation: 'SAME_OPERATOR' as const };
@@ -20,6 +20,17 @@ function envelope(payload: unknown, kind: 'QUOTE' | 'RESULT') {
 }
 
 describe('job-bound provider evidence', () => {
+  it('issues strict signed affiliated quote and result envelopes', () => {
+    const signedQuote = issueProviderQuote({ identity, jobSpecHash, quoteId, priceAtomic: '100000', now, signer });
+    expect(verifyProviderQuote(signedQuote, { identity, jobSpecHash, now }).payload.payTo).toBe(identity.paymentTarget);
+    const signedResult = issueProviderResult({ identity, jobSpecHash, quoteId, resultId, verdict: 'PASS',
+      outputHash: digest('actual output'), environmentHash: digest('actual environment'), now, signer });
+    expect(verifyProviderResult(signedResult, { identity, jobSpecHash, quoteId, now }).payload.verdict).toBe('PASS');
+    expect(() => issueProviderQuote({ identity, jobSpecHash, quoteId, priceAtomic: '0', now, signer })).toThrow();
+    expect(() => issueProviderResult({ identity, jobSpecHash, quoteId, resultId, verdict: 'PASS',
+      outputHash: digest('output'), environmentHash: digest('env'), now,
+      signer: { privateKey: newSigner().privateKey, publicKey: signer.publicKey } })).toThrow();
+  });
   it('accepts valid signed quote and result under a pinned identity', () => {
     expect(verifyProviderQuote(envelope(quote, 'QUOTE'), { identity, jobSpecHash, now }).payload.quoteId).toBe(quoteId);
     expect(verifyProviderResult(envelope(result, 'RESULT'), { identity, jobSpecHash, quoteId, now }).payload.resultId).toBe(resultId);

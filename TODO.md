@@ -23,6 +23,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Read-only Hedera mirror transfer checker matched one real testnet funding transaction and rejected actual HCS topic creation as payment; neither proves customer revenue or x402 settlement.
 - [x] Operator-only `/jobs` reads actual hosted job rows with pagination and recorded event, transfer, execution and receipt references. A hosted probe observed zero jobs plus 403/400/404 negative responses; no paid-job timeline is claimed.
 - [x] Operator-only `/policies` reads hosted policy history, rejects stale edits and offers an audited pause. Hosted rollback tests passed; production still has zero policy rows and no spend signer.
+- [x] Created a separate Hedera testnet verifier account and local Ed25519 signer; a real operator-only E2B owned-fixture diagnostic was signed and locally checked. `SAME_OPERATOR`, unpaid and not yet ENS-published.
 
 ## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19
 
@@ -45,7 +46,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 ## 3. Verifier network and proof delivery — FR-09 through FR-15, FR-20, FR-21
 
 - [ ] Publish only operational `agent-endpoint[web]`/`[mcp]` records via the authorized ENS wallet; resolve and validate them live at procurement time. No private key should enter chat or the public deployment.
-- [ ] Deploy a separately keyed, explicitly affiliated verifier service with signed job-bound quotes/results and an actual paid input. Bind its live ENS key and endpoint to the tested validator and commit replay claims with the accepting job transition.
+- [ ] Deploy the separately keyed, explicitly affiliated verifier diagnostic service, then add signed job-bound quotes/results and an actual paid input. Bind its live ENS key and endpoint to the tested validator and commit replay claims with the accepting job transition.
 - [ ] Feed the tested semantic comparator with an actual signed second result after key/job validation; use an alternate verifier only under remaining reservation and attempt limit. Label `SAME_OPERATOR` honestly.
 - [ ] Persist payment/evidence references, sign the full paid-job receipt, submit a minimal HCS commitment idempotently and confirm message plus transaction before showing `CONFIRMED`.
 - [ ] Publish an MCP endpoint and typed client for read, quote, purchase, job and receipt operations; complete the same real paid workflow as the web UI.

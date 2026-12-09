@@ -102,6 +102,8 @@ Hosted PostgreSQL 18 has migrations `0001_core.sql` through `0008_policy_history
 
 Operator policy history now has a narrow deployed boundary: `/api/policies` reads and appends hosted `policy_versions` under operator authentication, an expected-version check rejects stale edits, and the database prevents changing or deleting revisions and their audit events. `/api/policies/pause` appends a paused revision. These records configure intended limits only; no production policy row, independent signer, balance reservation or payment authority is connected.
 
+An affiliated verifier identity now exists as a separate Hedera testnet account `0.0.11799043` with a distinct ECDSA payment key and Ed25519 diagnostic signer. An operator-only route was exercised locally against a real E2B sandbox: fixed owned arithmetic, pinned template build, denied outbound HTTP, signed PASS diagnostic and local signature/spec check. The diagnostic schema deliberately has no customer quote or payment reference. It is not a paid provider result, independent corroboration or deployed production service. A separate Vercel project and live ENS metadata must be verified before this identity can participate in discovery.
+
 The next diagram is the **target design, not an active payment flow**. Each transition needs a durable operation ID, an auditable decision and the negative tests described in the PRD.
 
 ```mermaid
