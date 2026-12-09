@@ -18,9 +18,10 @@ The private-key type is essential: HEX encoding alone does not identify ECDSA ve
 
 | Variable | Requirement |
 |---|---|
-| `ENS_SIGNER_PRIVATE_KEY` | Required only if REPRO will publish/update ENS endpoint records. Use a delegated Sepolia EVM key authorized for these resolver records. Existing `agent-context` records alone do not provide an endpoint. |
+| `ENS_SIGNER_PRIVATE_KEY` | Optional only for delegated automated ENS writes. The prepared [MetaMask approval UI](https://repro-fawn-mu.vercel.app/ens-admin) uses the owner wallet directly and never needs this key. Existing `agent-context` records alone do not provide an endpoint. |
 | `RECEIPT_SIGNING_PRIVATE_KEY` | Ed25519 PKCS8 DER encoded as base64url. A generated key is stored in ignored local `.env` and Vercel Production Secret. Keep the same key for historical receipts; rotation needs a published key history. |
-| `HEDERA_VERIFIER_ACCOUNT_ID`, `HEDERA_VERIFIER_PRIVATE_KEY`, `HEDERA_VERIFIER_KEY_TYPE`, `VERIFIER_SIGNING_PRIVATE_KEY` | Required only for a separately deployed REPRO-operated verifier. An independent external provider needs its own verified identity and payment endpoint instead. |
+| `HEDERA_VERIFIER_ACCOUNT_ID`, `HEDERA_VERIFIER_PRIVATE_KEY`, `HEDERA_VERIFIER_KEY_TYPE`, `VERIFIER_SIGNING_PRIVATE_KEY` | The affiliated verifier account `0.0.11799043` and keys are configured locally. Only `VERIFIER_SIGNING_PRIVATE_KEY` and the public account ID were installed in the separate verifier Vercel project; its Hedera payment private key remains local. This service is same-operator and unpaid. |
+| `VERIFIER_OPERATOR_AUTH_SECRET` | Dedicated local secret installed as `OPERATOR_AUTH_SECRET` only in the verifier Vercel project. The public capabilities route needs no token; E2B observation does. |
 | `OPERATOR_AUTH_SECRET` | Required before operator policy and treasury routes are exposed. |
 | `E2B_TEMPLATE_ID`, `E2B_TEMPLATE_BUILD_ID` | Required together for the operator pinned-repository runner. The private REPRO template ID/build ID are documented in `docs/deployments.md` and configured in ignored local `.env`; the runner fails closed on a changed build. The Vercel owned-fixture smoke may use the provider default. A provider build ID is not an OCI image digest or a public-code security approval. |
 | `LLM_API_KEY` | Required when a structured AI planner is enabled. |
@@ -28,6 +29,8 @@ The private-key type is essential: HEX encoding alone does not identify ECDSA ve
 | `BLOXCHAIN_CHAIN_ID`, `BLOXCHAIN_RPC_URL`, `BLOXCHAIN_ACCOUNT_ADDRESS`, `BLOXCHAIN_OPERATOR_PRIVATE_KEY`, `BLOXCHAIN_AGENT_PRIVATE_KEY` | Required only after the governed reserve is implemented and `BLOXCHAIN_ENABLED=true`. This reserve is separate from Hedera. |
 
 `HEDERA_HCS_TOPIC_ID=0.0.11765207` is a real confirmed topic. The creation script refuses duplicate creation while this ID is configured.
+
+The verifier Vercel project has `SERVICE_ROLE=verifier`, public `HEDERA_VERIFIER_ACCOUNT_ID`, `E2B_TEMPLATE_ID`, `E2B_TEMPLATE_BUILD_ID`, and server-side secrets `VERIFIER_SIGNING_PRIVATE_KEY`, `E2B_API_KEY`, `OPERATOR_AUTH_SECRET`. The original web project does not receive the verifier private key or Hedera verifier payment key. The separate project is connected to the official GitHub repository. `pnpm probe:verifier:production` checks its public metadata, private execution gate and signed real E2B diagnostic without printing credentials.
 
 `pnpm check:prerequisites` reports `paidJobInfrastructure.database` as `MISSING`, `INVALID`, `LOCAL_ONLY` or `HOSTED_CONFIGURED` without printing the URL. `HOSTED_CONFIGURED` checks syntax and nonlocal host only; it does not prove connectivity or migration success. `pnpm db:migrate` refuses any other state. On 7 December, the operator supplied a hosted URL and three migrations applied. `pnpm test:db` checks the balanced journal and lease/recovery path with rolled-back transactions; no test rows persist.
 

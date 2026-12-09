@@ -8,6 +8,8 @@ The [public deployment](https://repro-fawn-mu.vercel.app) already lets anyone ru
 
 **Explore:** [Live product](https://repro-fawn-mu.vercel.app) · [Public proofs](https://repro-fawn-mu.vercel.app/receipts) · [Architecture and trust boundaries](docs/architecture.md) · [Evidence register](docs/evidence.md) · [Full PRD](PRD.md) · [Narrated demo film](REPRO-DEMO.mp4)
 
+The ENS owner can review a single prepared Sepolia text-record update at the [wallet approval page](https://repro-fawn-mu.vercel.app/ens-admin). It proposes only the verified affiliated verifier's human-facing web URL. No ENS endpoint transaction is claimed until the owner approves it and live resolution confirms the value.
+
 > The 3:50 demo film captures an earlier build. The live product and linked evidence below are the source of truth for features added afterward. Neither the film nor this repository claims a completed paid verification economy.
 
 ## The product in one minute
@@ -23,7 +25,7 @@ The present release proves several components of that loop without pretending th
 | Identity | `repro.eth` and three subnames resolve on Sepolia through the verified original ENSv2 hierarchy | No validated service endpoint, signed provider metadata, or procurement |
 | Hedera | Real testnet account, confirmed topic creation, two confirmed receipt commitments on topic `0.0.11765207`, and a read-only exact HBAR transfer check of historical testnet funding | No customer payment, paid input, settlement or realized revenue; funding is not revenue |
 | Economics and storage | Integer fixture pricing/decline, spend-policy guards, hosted PostgreSQL migrations, journal and lease tests, immutable mirror-observation gate, operator-only treasury, jobs and policy history | No paid job rows, independent signer or chain-reconciled financial statements |
-| Affiliated verifier | Separate [Hedera testnet account](https://testnet.mirrornode.hedera.com/api/v1/accounts/0.0.11799043) and Ed25519 key; real [operator-only E2B diagnostic](evidence/verifier-owned-fixture-2026-12-09.json) signed and locally checked | Same operator, unpaid diagnostic; no paid provider result, live ENS key or customer corroboration |
+| Affiliated verifier | Separate [Hedera testnet account](https://testnet.mirrornode.hedera.com/api/v1/accounts/0.0.11799043), [live verifier service](https://repro-verifier.vercel.app/verifier) and Ed25519 key; real [production E2B diagnostic](evidence/verifier-production-2026-12-09.json) signed and locally checked | Same operator, unpaid diagnostic; no paid provider result, live ENS endpoint record or customer corroboration |
 | x402 | Live Blocky402 `/supported` discovery in the [Network view](https://repro-fawn-mu.vercel.app/network) and Hedera SDK payment-requirement compatibility probe | No payment payload was verified or settled |
 
 For a detailed system map, current versus intended deployment boundaries, failure behavior, and trust model, read [Architecture](docs/architecture.md). The [security model](SECURITY.md), [deployment record](docs/deployments.md), and [evidence register](docs/evidence.md) document the claims separately.

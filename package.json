@@ -19,6 +19,7 @@
     "provision:hcs": "tsx scripts/provision-hcs.ts",
     "provision:verifier-account": "tsx scripts/provision-verifier-account.ts",
     "probe:verifier": "tsx scripts/probe-verifier-service.ts",
+    "probe:verifier:production": "tsx scripts/probe-verifier-production.ts",
     "anchor:fixture": "tsx scripts/anchor-fixture-receipt.ts",
     "anchor:receipt": "tsx scripts/anchor-fixture-receipt.ts",
     "inspect:hedera": "tsx scripts/inspect-hedera-account.ts",

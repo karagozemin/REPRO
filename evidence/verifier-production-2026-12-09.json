@@ -1,0 +1,39 @@
+{
+  "endpoint": "https://repro-verifier.vercel.app",
+  "accountId": "0.0.11799043",
+  "signerKeyId": "sha256:d5b47e5c22fb03c46112d4051a1da1ea92c5e3c0092472118fa5d4f27d468f31",
+  "anonymousObserveStatus": 403,
+  "authorizedObserveStatus": 201,
+  "signatureVerified": true,
+  "paymentStatus": "NOT_APPLICABLE",
+  "affiliation": "SAME_OPERATOR",
+  "environment": {
+    "pythonVersion": "Python 3.11.6",
+    "outboundHttpDenied": true
+  },
+  "diagnostic": {
+    "payload": {
+      "schemaVersion": "1.0",
+      "mode": "OPERATOR_OWNED_FIXTURE_OBSERVATION",
+      "providerName": "verifier.repro.eth",
+      "affiliation": "SAME_OPERATOR",
+      "paymentStatus": "NOT_APPLICABLE",
+      "specHash": "sha256:ce7b86dd7d4a1875c4113ddff087b99f9522806210c0718a2fe94f7313756323",
+      "fixtureDigest": "sha256:5283a0095fd39808cf5f45763dd69384449cfb1cfd583a265a8da9e47854270b",
+      "selector": "passes",
+      "verdict": "PASS",
+      "actual": 4,
+      "expected": 4,
+      "outputHash": "sha256:1e299c073acd71b5ea148eb6281fc5f9c553503eb2be62e96c43c4a6cb4e0cf8",
+      "environmentHash": "sha256:2b690ae8d1450bdd3eba4c5b2c26916b02596c60a7ed35a15cbe9c0ddc47a1c9",
+      "sandboxId": "i4l8en9utbpwpp9ct3tq9",
+      "templateId": "1j8l525ruuixtthg21bj",
+      "templateBuildId": "937ee4b6-ea7c-4312-a839-a658e30d3e9b",
+      "observedAt": "2026-12-09T01:15:49.561Z",
+      "signerKeyId": "sha256:d5b47e5c22fb03c46112d4051a1da1ea92c5e3c0092472118fa5d4f27d468f31"
+    },
+    "payloadHash": "sha256:4fb02a5131001c36fcf359c67ffa66c4353276bdd44d4ffed8e97b5aaf34efe7",
+    "publicKey": "MCowBQYDK2VwAyEAP4GhwxhMhDJqpmb2iwIHSjXUGaLPvY755jKhL-f7DbQ",
+    "signature": "rORsxav3jQQZfmOdRSqPYI7FvcVwXG2W-j17r1hFNRNLn_iIjz3SXTtqmOm1hsUY2lkpKhNAlQoOy2A6gzjiDg"
+  }
+}
