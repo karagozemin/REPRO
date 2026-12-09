@@ -35,4 +35,6 @@ The probe uses the official MCP client SDK to initialize, list the six tools, re
 
 The PRD requires MCP read, quote, purchase, job and receipt operations to complete a genuine paid job. This endpoint implements the read and non-payable fixture quote portion only. A purchase tool will be added after durable x402 payment ingestion, unrelated payer evidence, job orchestration and signed paid receipt publication are operational. The ENS `agent-endpoint[mcp]` record should be published only after the production endpoint passes a live client probe and the owner wallet approves the on-chain text update. An endpoint record alone does not authorize a payment recipient or prove service independence.
 
+The production client probe passed for all six tools on 9 December 2026. The [MCP ENS owner approval page](https://repro-fawn-mu.vercel.app/ens-admin/mcp) now proposes `agent-endpoint[mcp] = https://repro-fawn-mu.vercel.app/mcp` for `agent.repro.eth`; it has **not** been published on-chain. The ENS owner must approve the transaction in MetaMask and the live resolver must read the new value before endpoint-based discovery can be claimed.
+
 Implementation: [`apps/web/app/mcp/route.ts`](../apps/web/app/mcp/route.ts). Probe: [`scripts/probe-mcp.ts`](../scripts/probe-mcp.ts). Trust boundaries: [Architecture](architecture.md), [Security](../SECURITY.md).

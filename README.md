@@ -8,7 +8,7 @@ The [public deployment](https://repro-fawn-mu.vercel.app) already lets anyone ru
 
 **Explore:** [Live product](https://repro-fawn-mu.vercel.app) · [Public proofs](https://repro-fawn-mu.vercel.app/receipts) · [MCP agent tools](docs/mcp.md) · [Architecture and trust boundaries](docs/architecture.md) · [Evidence register](docs/evidence.md) · [Full PRD](PRD.md) · [Narrated demo film](REPRO-DEMO.mp4)
 
-The ENS owner can review a single prepared Sepolia text-record update at the [wallet approval page](https://repro-fawn-mu.vercel.app/ens-admin). It proposes only the verified affiliated verifier's human-facing web URL. No ENS endpoint transaction is claimed until the owner approves it and live resolution confirms the value.
+The ENS owner can review two prepared Sepolia text-record updates: the [affiliated verifier web URL](https://repro-fawn-mu.vercel.app/ens-admin) and the [live REPRO MCP URL](https://repro-fawn-mu.vercel.app/ens-admin/mcp). Both plans recheck the actual service and resolver before MetaMask approval. No ENS endpoint transaction is claimed until the owner approves each write and live resolution confirms its value.
 
 > The 3:50 demo film captures an earlier build. The live product and linked evidence below are the source of truth for features added afterward. Neither the film nor this repository claims a completed paid verification economy.
 

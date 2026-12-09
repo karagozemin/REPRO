@@ -47,7 +47,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 
 ## 3. Verifier network and proof delivery — FR-09 through FR-15, FR-20, FR-21
 
-- [ ] Publish only operational `agent-endpoint[web]`/`[mcp]` records via the authorized ENS wallet; resolve and validate them live at procurement time. No private key should enter chat or the public deployment.
+- [ ] Have the owner MetaMask wallet approve the prepared verifier web and agent MCP endpoint records, then verify both on-chain read-backs and record the actual transaction hashes. Both services are operational and owner-address simulations passed; no private key should enter chat or the public deployment. Compute remains unset.
 - [x] Deploy a separately keyed, explicitly affiliated verifier **diagnostic** project; production operator-only E2B observation and signature check passed with payment `NOT_APPLICABLE`.
 - [ ] Add live signed job-bound quotes/results and an actual paid input. Bind its live ENS key and endpoint to the tested validator and commit replay claims with the accepting job transition.
 - [ ] Feed the tested semantic comparator with an actual signed second result after key/job validation; use an alternate verifier only under remaining reservation and attempt limit. Label `SAME_OPERATOR` honestly.

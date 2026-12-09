@@ -85,6 +85,6 @@ export default function EnsAdminPage() {
     </div>
     {message && <div className="notice" role="status">{message}</div>}
     {txHash && <div className="notice">Transaction: <a href={`https://sepolia.etherscan.io/tx/${txHash}`}>{txHash} ↗</a></div>}
-    <div className="notice">The wallet must hold the resolver’s text-setting role. No private key is sent to REPRO. No compute or MCP endpoint is being published by this action.</div>
+    <div className="notice">The wallet must hold the resolver’s text-setting role. No private key is sent to REPRO. No compute or MCP endpoint is being published by this action. <a href="/ens-admin/mcp">Review the separate agent MCP record ↗</a></div>
   </main>;
 }
