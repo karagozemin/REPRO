@@ -22,7 +22,7 @@ The present release proves several components of that loop without pretending th
 | Evidence | Canonical SHA-256 receipt digest, Ed25519 signature, JSON verifier, two public receipt pages with live HCS checks | Operator attestations do not prove independent execution; new fixture receipts are not automatically anchored |
 | Identity | `repro.eth` and three subnames resolve on Sepolia through the verified original ENSv2 hierarchy | No validated service endpoint, signed provider metadata, or procurement |
 | Hedera | Real testnet account, confirmed topic creation, two confirmed receipt commitments on topic `0.0.11765207`, and a read-only exact HBAR transfer check of historical testnet funding | No customer payment, paid input, settlement or realized revenue; funding is not revenue |
-| Economics and storage | Integer fixture pricing/decline, spend-policy guards, hosted PostgreSQL migrations, journal and lease tests, immutable mirror-observation gate, operator-only treasury and job reads | No paid job rows or chain-reconciled financial statements |
+| Economics and storage | Integer fixture pricing/decline, spend-policy guards, hosted PostgreSQL migrations, journal and lease tests, immutable mirror-observation gate, operator-only treasury, jobs and policy history | No paid job rows, independent signer or chain-reconciled financial statements |
 | x402 | Live Blocky402 `/supported` discovery in the [Network view](https://repro-fawn-mu.vercel.app/network) and Hedera SDK payment-requirement compatibility probe | No payment payload was verified or settled |
 
 For a detailed system map, current versus intended deployment boundaries, failure behavior, and trust model, read [Architecture](docs/architecture.md). The [security model](SECURITY.md), [deployment record](docs/deployments.md), and [evidence register](docs/evidence.md) document the claims separately.
@@ -36,6 +36,8 @@ For a detailed system map, current versus intended deployment boundaries, failur
 5. **Inspect live infrastructure.** [Agents](https://repro-fawn-mu.vercel.app/agents) resolves Sepolia records at request time; [Network](https://repro-fawn-mu.vercel.app/network) reads the Hedera mirror and live x402 facilitator support while explicitly showing payment as disabled; [Repository intake](https://repro-fawn-mu.vercel.app/repositories) checks a public GitHub URL and full 40-character commit SHA without executing its code.
 
 The [Treasury](https://repro-fawn-mu.vercel.app/treasury) page requires an operator token. It reads hosted PostgreSQL aggregates and currently shows no job, payment, reservation or journal rows. It explicitly marks chain reconciliation as unfinished and does not infer revenue from wallet balance.
+
+The operator [Policy](https://repro-fawn-mu.vercel.app/policies) view reads actual hosted revisions, rejects stale edits and can append an audited pause. A rollback-only hosted test proved revision and audit immutability. There is currently no production policy version; configuring one cannot move funds until a separate signer and atomic reservation boundary are built. See [Architecture](docs/architecture.md) and the [requirement matrix](IMPLEMENTATION_STATUS.md#later-development-operator-policy-history--9-december-2026).
 
 ## What the receipt actually proves
 

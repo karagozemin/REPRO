@@ -1,6 +1,6 @@
 # REPRO architecture
 
-**Proof is the product.** This document describes the running system as of 8 December 2026 and the boundaries required to reach the full [PRD v1.1](../PRD.md). A diagram arrow means a real implemented call only when the diagram labels it **Current**. Planned paths are shown separately. The [requirement matrix](../IMPLEMENTATION_STATUS.md) is the status authority; the [evidence register](evidence.md) links observed transactions and runs.
+**Proof is the product.** This document describes the running system as of 9 December 2026 and the boundaries required to reach the full [PRD v1.1](../PRD.md). A diagram arrow means a real implemented call only when the diagram labels it **Current**. Planned paths are shown separately. The [requirement matrix](../IMPLEMENTATION_STATUS.md) is the status authority; the [evidence register](evidence.md) links observed transactions and runs.
 
 ## The unit of value
 
@@ -20,7 +20,7 @@ flowchart LR
     Signer[Ed25519 receipt signer]
     Intake[Read-only repository admission]
     Explorer[Public receipt verifier]
-    Ops[Operator-gated E2B smoke / treasury]
+    Ops[Operator-gated E2B / jobs / treasury / policies]
   end
   subgraph External[External systems]
     GitHub[GitHub commit and tree API]
@@ -94,11 +94,13 @@ The ENS recovery is deliberately narrow. The official Sepolia Universal Resolver
 
 ## Storage and operations
 
-Hosted PostgreSQL 18 has migrations `0001_core.sql` through `0007_payment_chain_observations.sql` applied. The schema contains immutable specs, quotes, jobs, payments, reservations, receipts, audit/outbox events and provider-result replay claims. The balanced-journal migration adds a deferred integrity check; a finalized batch cannot receive a late posting. The lease migration adds row-locked claims, generations and fencing so a stale worker cannot renew a recovered lease. The claim query requires a quote-matched confirmed inbound transfer **and** an immutable mirror observation with the same transaction identity and amount. Two-session hosted testing demonstrated lock skipping and stale-worker fencing; its transfer/observation fixtures were synthetic. A separate temporary-schema test recorded actual testnet funding once and rejected an HCS transaction as payment. Neither proves customer revenue. An execution intent pins one E2B creation idempotency key and template build per job before any provider call. Command start is committed before invocation and cannot be repeated after an ambiguous crash; this trades availability for at-most-once command dispatch, pending a real worker and provider-level restart test. Provider claims are append-only and unique by result ID and quote ID per provider. Customer quotes are append-only, bind one provider offer once, and retain the signed payload, key, hash, payment targets and refund rule. **No production quote, paid job, provider claim or financial entry has been written.**
+Hosted PostgreSQL 18 has migrations `0001_core.sql` through `0008_policy_history.sql` applied. The schema contains immutable specs, quotes, jobs, payments, reservations, receipts, audit/outbox events and provider-result replay claims. The balanced-journal migration adds a deferred integrity check; a finalized batch cannot receive a late posting. The lease migration adds row-locked claims, generations and fencing so a stale worker cannot renew a recovered lease. The claim query requires a quote-matched confirmed inbound transfer **and** an immutable mirror observation with the same transaction identity and amount. Two-session hosted testing demonstrated lock skipping and stale-worker fencing; its transfer/observation fixtures were synthetic. A separate temporary-schema test recorded actual testnet funding once and rejected an HCS transaction as payment. Neither proves customer revenue. An execution intent pins one E2B creation idempotency key and template build per job before any provider call. Command start is committed before invocation and cannot be repeated after an ambiguous crash; this trades availability for at-most-once command dispatch, pending a real worker and provider-level restart test. Provider claims are append-only and unique by result ID and quote ID per provider. Customer quotes are append-only, bind one provider offer once, and retain the signed payload, key, hash, payment targets and refund rule. **No production quote, paid job, provider claim or financial entry has been written.**
 
 `/api/treasury/summary` reads a repeatable-read, read-only snapshot of job state counts; transfer groups by network, asset, classification and confirmation; reservations; finalized/pending journal batches; and pending outbox events. Amounts remain decimal strings in atomic units and never combine assets. It reports `NOT_IMPLEMENTED` for chain reconciliation. Missing database or operator credentials return an unavailable response; unauthorized access returns 403. The public `/network` page reads the Hedera account and topic directly from the mirror, without reclassifying a wallet balance as revenue.
 
 ## Planned paid-job architecture
+
+Operator policy history now has a narrow deployed boundary: `/api/policies` reads and appends hosted `policy_versions` under operator authentication, an expected-version check rejects stale edits, and the database prevents changing or deleting revisions and their audit events. `/api/policies/pause` appends a paused revision. These records configure intended limits only; no production policy row, independent signer, balance reservation or payment authority is connected.
 
 The next diagram is the **target design, not an active payment flow**. Each transition needs a durable operation ID, an auditable decision and the negative tests described in the PRD.
 
@@ -135,7 +137,7 @@ The first public untrusted-repository execution additionally requires a reviewed
 | Repository/runner | `packages/core/src/repository.ts`, `scripts/e2b-pinned-run.ts`, `scripts/sandbox-extract.py` | Read-only admission and separate operator E2B path |
 | Identity and protocol | `packages/core/src/ens.ts`, `x402.ts`, `x402-server.ts`, `/api/x402/capabilities` | Live ENS reads, facilitator discovery and SDK requirement probe; no settlement |
 | Provider evidence | `packages/core/src/provider-evidence.ts`, `evidence-comparison.ts`, `infra/migrations/0004_provider_result_claims.sql` | Strict quote/result signature and binding checks, durable replay guard and defined assertion/environment comparison on synthetic reports; no live verifier yet |
-| Policy and economics | `packages/core/src/policy.ts`, `planner.ts`, `offer-decision.ts`, `customer-quote.ts`, `customer-quote-store.ts`, `ledger.ts`, `treasury.ts` | Deterministic guards, signed-offer cost/decline decision, test-only customer quote signer/verifier and hosted rollback-only immutable storage, typed plan parser, classification and raw DB summary |
+| Policy and economics | `packages/core/src/policy.ts`, `policy-store.ts`, `planner.ts`, `offer-decision.ts`, `customer-quote.ts`, `customer-quote-store.ts`, `ledger.ts`, `treasury.ts` | Deterministic guards, hosted append-only operator policy history, signed-offer cost/decline decision, test-only customer quote signer/verifier and hosted rollback-only immutable storage, typed plan parser, classification and raw DB summary |
 | Durable foundation | `infra/migrations/0001`–`0005`, `packages/core/src/job-leases.ts` | Applied schema, balanced journal, paid-record claim gate, fenced lease and replay logic; no deployed worker |
 | Local API and CLI | `apps/api/src` | Fastify fixture flow and receipt verification CLI |
 

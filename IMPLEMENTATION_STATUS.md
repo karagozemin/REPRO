@@ -1,4 +1,4 @@
-# Implementation status — 8 December 2026
+# Implementation status — 9 December 2026
 
 Source of truth: `PRD.md` v1.1. **No PRD acceptance criterion is fully complete.** Current work is an owned-fixture engineering slice. `PARTIAL` means code exists but the specified acceptance test or external evidence has not passed. `BLOCKED` means an external prerequisite or security gate is missing.
 
@@ -25,7 +25,7 @@ Source of truth: `PRD.md` v1.1. **No PRD acceptance criterion is fully complete.
 | FR-19 | PARTIAL | Public `/receipts` explorer and stable URLs for two published signed artifacts; signature is checked against the operator's published key and HCS message/transaction is checked live. JSON upload, CLI and session-local new fixture receipts remain available | Paid-job receipt, database-backed publication for new jobs, historical key rotation and independent reproducibility still absent |
 | FR-20 | NOT_STARTED | — | MCP and paid API client absent |
 | FR-21 | NOT_STARTED | — | ENS fleet management and revocation absent |
-| FR-22 | PARTIAL | `packages/core/src/policy.ts` has deterministic spend and state-transition guards with boundary tests | Not connected to durable reservations, authenticated operator policy or independent signer |
+| FR-22 | PARTIAL | Deterministic spend guards plus hosted append-only `policy_versions`, audited revisions, optimistic concurrency, operator-only `/policies` and pause; rollback and authenticated read probes passed | Policy is not yet enforced at an independent signer; atomic reservations, live balance checks and actual approval workflow absent |
 | FR-23 | BLOCKED | — | Bloxchain docs, supported deployment, governed account and action tests absent |
 | FR-24 | NOT_STARTED | — | Optional registry identity absent |
 | FR-25 | PARTIAL | Fastify health route, redacted auth header logging and operator-only pending journal/outbox counts from hosted PostgreSQL | Structured audit log, queue metrics, alerts and chain reconciliation absent |
@@ -198,5 +198,11 @@ Hosted `pnpm test:db` used synthetic payment/observation rows in rollback-only l
 `GET /api/jobs` and `GET /api/jobs/:id` now read hosted PostgreSQL through the same timing-safe operator authorization boundary as treasury. The list is limited to 20 rows per page with a validated cursor; detail returns selected immutable spec and quote fields, recorded job events, transfer chain-observation status, execution-intent state and receipt references. No signed payment payload, raw log or payer identity is returned. The frontend `/jobs` offers a token-in-memory operator read, explicit loading/unavailable/empty states and keyboard-focusable job selection.
 
 `pnpm probe:jobs` called the route handlers with the hosted configuration: authorized list HTTP 200 with `listedJobs=0`, unauthorized HTTP 403, invalid cursor HTTP 400, missing job HTTP 404 and `Cache-Control: no-store, private`. `pnpm lint`, `pnpm typecheck`, `pnpm test` (38 Vitest and three Python tests), and `pnpm build` passed after correcting the web build import. This is a read-only empty-database probe, not evidence of a delivered job or a complete economic timeline. No database or chain write occurred.
+
+## Later development: operator policy history — 9 December 2026
+
+Hosted migration `0008_policy_history.sql` makes policy revisions and audit events append-only. `policy-store.ts` validates exact tinybar strings, a Hedera testnet/native-HBAR scope, unique allowlisted account IDs, cap relationships and pause state. `PUT /api/policies` requires operator authentication and the latest version shown to the operator; a stale version is rejected. `POST /api/policies/pause` records a paused revision when one exists. `/policies` displays the actual hosted version and keeps the operator token in component memory only. Saving policy rules does **not** enable payment signing or authorize wallet action.
+
+The hosted rollback-only policy test created two **synthetic** versions, rejected a stale edit and mutation, and checked two audit events before rolling back. `pnpm probe:policies` read the hosted API: `policyVersion=null`, anonymous HTTP 403, private no-store response, and pause-without-policy HTTP 409. No production policy row, reservation, signer approval or transfer was created. `pnpm lint`, `pnpm typecheck`, `pnpm test` (40 Vitest plus three Python tests), `pnpm build`, and all seven `pnpm test:db` scripts passed locally. Production deployment verification remains separate.
 
 Vercel production deployment `dpl_ELTXQrj4CCNeCMqdD6XwFakULUmU` reached READY for commit `382eda05b50eead7c766ba2cf757db0f8a09a2ab`. Anonymous `/jobs` returned 200 and rendered the new page; anonymous `/api/jobs` returned 403, authenticated `/api/jobs` returned 200 with `HOSTED_POSTGRESQL` and zero jobs, invalid cursor returned 400, and the authorized response had `Cache-Control: no-store, private`. No production job row was added.
