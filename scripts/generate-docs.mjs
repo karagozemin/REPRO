@@ -16,6 +16,7 @@ const entries = [
   ['submission', 'ETHGlobal submission', 'docs/ethglobal-submission.md'],
   ['deployment', 'Deployment', 'docs/deployment.md'],
   ['ens-records', 'ENS records', 'docs/ens-records.md'],
+  ['mcp', 'MCP agent tools', 'docs/mcp.md'],
 ];
 const docs = await Promise.all(entries.map(async ([slug, title, path]) => ({ slug, title, path, content: await readFile(resolve(root, path), 'utf8') })));
 await mkdir(resolve(root, 'apps/web/generated'), { recursive: true });

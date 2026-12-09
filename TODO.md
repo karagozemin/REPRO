@@ -25,6 +25,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [x] Operator-only `/policies` reads hosted policy history, rejects stale edits and offers an audited pause. Hosted rollback tests passed; production still has zero policy rows and no spend signer.
 - [x] Created a separate Hedera testnet verifier account and local Ed25519 signer; a real operator-only E2B owned-fixture diagnostic was signed and locally checked. `SAME_OPERATOR`, unpaid and not yet ENS-published.
 - [x] Pure bounded fallback chooser verifies signed alternate offers, attempt count, remaining budget and policy; six tests pass. No second live verifier or persisted attempt exists.
+- [x] Official MCP SDK serves six public read/owned-fixture quote tools; a local client checked live ENS, HCS receipts and an unprofitable fixture quote. Public paid purchase/job tools remain absent.
 
 ## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19
 
@@ -51,7 +52,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 - [ ] Add live signed job-bound quotes/results and an actual paid input. Bind its live ENS key and endpoint to the tested validator and commit replay claims with the accepting job transition.
 - [ ] Feed the tested semantic comparator with an actual signed second result after key/job validation; use an alternate verifier only under remaining reservation and attempt limit. Label `SAME_OPERATOR` honestly.
 - [ ] Persist payment/evidence references, sign the full paid-job receipt, submit a minimal HCS commitment idempotently and confirm message plus transaction before showing `CONFIRMED`.
-- [ ] Publish an MCP endpoint and typed client for read, quote, purchase, job and receipt operations; complete the same real paid workflow as the web UI.
+- [ ] Extend the deployed read-only MCP endpoint and typed client with durable job and x402 purchase operations after the public paid workflow is safe; complete a genuine customer job through MCP. Current tools expose live ENS/receipt reads and a non-payable fixture quote only.
 - [ ] Exercise ENS record update/revocation and historical resolution/key pinning without changing existing ownership or weakening fail-closed behavior.
 
 ## 4. Product, observability and governance — FR-18, FR-23 through FR-26

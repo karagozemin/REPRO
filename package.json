@@ -21,6 +21,7 @@
     "provision:verifier-account": "tsx scripts/provision-verifier-account.ts",
     "probe:verifier": "tsx scripts/probe-verifier-service.ts",
     "probe:verifier:production": "tsx scripts/probe-verifier-production.ts",
+    "probe:mcp": "tsx scripts/probe-mcp.ts",
     "anchor:fixture": "tsx scripts/anchor-fixture-receipt.ts",
     "anchor:receipt": "tsx scripts/anchor-fixture-receipt.ts",
     "inspect:hedera": "tsx scripts/inspect-hedera-account.ts",
@@ -33,6 +34,8 @@
   "dependencies": {
     "@fastify/cors": "^11.0.0",
     "@hashgraph/sdk": "2.79.0",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@modelcontextprotocol/server": "2.5.0",
     "@x402/core": "2.33.0",
     "@x402/hedera": "2.33.0",
     "dotenv": "17.2.3",

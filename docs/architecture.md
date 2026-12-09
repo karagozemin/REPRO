@@ -14,12 +14,14 @@ Current public evidence covers REPRO-owned fixture runs and two already publishe
 flowchart LR
   subgraph Browser[Public browser / API client]
     UI[Verify, proofs, agents, network, docs]
+    Agent[MCP client]
   end
   subgraph Vercel[Next.js on Vercel]
     Fixture[Owned arithmetic fixture]
     Signer[Ed25519 receipt signer]
     Intake[Read-only repository admission]
     Explorer[Public receipt verifier]
+    MCP[Stateless public MCP read tools]
     Ops[Operator-gated E2B / jobs / treasury / policies]
   end
   subgraph External[External systems]
@@ -30,6 +32,8 @@ flowchart LR
     E2B[E2B microVM]
   end
   UI --> Fixture --> Signer
+  Agent --> MCP --> Explorer
+  MCP --> ENS
   UI --> Intake --> GitHub
   UI --> Explorer --> Mirror
   UI --> ENS
@@ -44,7 +48,7 @@ flowchart LR
   HCS --> Mirror
 ```
 
-The deployed Next.js app serves the public interface, signed **free fixture** runs, receipt upload verification, the two stable public proof pages, live ENS reads, live Hedera mirror reads, live x402 facilitator support discovery, read-only GitHub admission, and operator-authenticated jobs, treasury and E2B smoke endpoints. `apps/api` is a local Fastify fixture API and receipt CLI, not a separate production service. The pinned GitHub archive runner and HCS submitter are operator CLI paths, not public purchase endpoints. The hosted PostgreSQL migrations are applied, but the public fixture path does not write jobs or receipts to the database.
+The deployed Next.js app serves the public interface, signed **free fixture** runs, receipt upload verification, the two stable public proof pages, live ENS reads, live Hedera mirror reads, live x402 facilitator support discovery, read-only GitHub admission, and operator-authenticated jobs, treasury and E2B smoke endpoints. A stateless MCP interface exposes only public reads and an explicitly non-payable fixture quote; its purchase/job tools are absent. `apps/api` is a local Fastify fixture API and receipt CLI, not a separate production service. The pinned GitHub archive runner and HCS submitter are operator CLI paths, not public purchase endpoints. The hosted PostgreSQL migrations are applied, but the public fixture path does not write jobs or receipts to the database.
 
 The one-shot x402 probe used the agent's local ECDSA key, the SDK-native Hedera `exact` requirement, facilitator verification and settlement, then a strict mirror-node check of the exact 100000-tinybar transfer and separately sponsored fee. The [confirmed transaction](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.7162784-1796824926-302043676) is classified `SAME_OPERATOR_INTERNAL_TRANSFER` in the [evidence artifact](../evidence/x402-affiliated-transfer-2026-12-09.json). A separate HCS [sequence 3 message](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11765207/messages/3) commits the original transaction ID and artifact digest as an `INTERNAL_TRANSFER`. The Network screen's new API reads and compares both references live, failing closed on a mismatch. The payment key never entered Vercel or E2B. This probe did not issue a quote, buy verifier output, create a job or post revenue.
 

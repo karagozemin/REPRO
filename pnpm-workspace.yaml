@@ -4,3 +4,7 @@ packages:
 allowBuilds:
   esbuild: false
   protobufjs: false
+minimumReleaseAgeExclude:
+  - '@modelcontextprotocol/client@2.5.0'
+  - '@modelcontextprotocol/core@2.5.0'
+  - '@modelcontextprotocol/server@2.5.0'
