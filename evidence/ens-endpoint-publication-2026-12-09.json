@@ -1,0 +1,32 @@
+{
+  "network": "ethereum:sepolia",
+  "chainId": 11155111,
+  "resolver": "0xaf8cB708FeeE5EEf9cB0692609060F4E296B510a",
+  "ownerWallet": "0xcE75c70859c50f108beb65845753582DE4FfC19B",
+  "source": "Sepolia eth_getTransactionReceipt and live REPRO ENSv2 Universal Resolver reads",
+  "records": [
+    {
+      "name": "verifier.repro.eth",
+      "key": "agent-endpoint[web]",
+      "before": null,
+      "after": "https://repro-verifier.vercel.app/verifier",
+      "transactionHash": "0xdd11eff8982720683c2d17aecac8d489467937b49c209d0b222eee5b5f5b5e8a",
+      "transactionStatus": "SUCCESS",
+      "eventContract": "0xaf8cB708FeeE5EEf9cB0692609060F4E296B510a",
+      "readbackUrl": "https://repro-fawn-mu.vercel.app/api/agents/verifier.repro.eth"
+    },
+    {
+      "name": "agent.repro.eth",
+      "key": "agent-endpoint[mcp]",
+      "before": null,
+      "after": "https://repro-fawn-mu.vercel.app/mcp",
+      "transactionHash": "0x6f6cba5f8c615cbde894ee0b71ae124b081bdf1589803fcb5f51dcd7e987beb1",
+      "transactionStatus": "SUCCESS",
+      "eventContract": "0xaf8cB708FeeE5EEf9cB0692609060F4E296B510a",
+      "readbackUrl": "https://repro-fawn-mu.vercel.app/api/agents/agent.repro.eth"
+    }
+  ],
+  "procurementEligible": false,
+  "customerPaymentsEnabled": false,
+  "computeEndpointPublished": false
+}

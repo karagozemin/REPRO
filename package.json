@@ -27,8 +27,9 @@
     "inspect:hedera": "tsx scripts/inspect-hedera-account.ts",
     "probe:hedera-payment": "tsx scripts/probe-hedera-payment.ts",
     "probe:jobs": "tsx scripts/probe-jobs-read.ts",
+    "stage:repo": "tsx scripts/stage-repository.ts",
     "db:migrate": "tsx scripts/migrate.ts",
-    "test:db": "tsx scripts/test-postgres-journal.ts && tsx scripts/test-postgres-leases.ts && tsx scripts/test-postgres-concurrent-leases.ts && tsx scripts/test-postgres-provider-claims.ts && tsx scripts/test-postgres-customer-quotes.ts && tsx scripts/test-postgres-payment-reconciliation.ts && tsx scripts/test-postgres-policies.ts",
+    "test:db": "tsx scripts/test-postgres-journal.ts && tsx scripts/test-postgres-leases.ts && tsx scripts/test-postgres-concurrent-leases.ts && tsx scripts/test-postgres-provider-claims.ts && tsx scripts/test-postgres-customer-quotes.ts && tsx scripts/test-postgres-payment-reconciliation.ts && tsx scripts/test-postgres-policies.ts && tsx scripts/test-postgres-repository-admissions.ts",
     "probe:policies": "tsx scripts/probe-policies-read.ts"
   },
   "dependencies": {

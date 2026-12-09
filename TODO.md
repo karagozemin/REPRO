@@ -29,7 +29,8 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 
 ## 1. Durable, safe job foundation — FR-01, FR-02, FR-07, FR-08, FR-14, FR-19
 
-- [ ] Bind a supported immutable repo specification to a reviewed runtime image digest and a durable `job_specs` row. Keep execution disabled until the security gate below passes.
+- [x] Persist a live GitHub commit/tree admission with immutable spec hash and pinned E2B template build in an operator-only hosted PostgreSQL row; exact replay and mutation denial passed. This is read-only staging, not a job spec or image digest.
+- [ ] Bind a supported immutable repo specification to a reviewed OCI runtime image digest and a durable executable `job_specs` row. Keep execution disabled until the security gate below passes.
 - [ ] Add a private, separately deployed Postgres-backed worker using the tested `FOR UPDATE SKIP LOCKED`, generation fencing, execution intent, provider idempotency key and outbox. Prove real process-restart recovery and external execution idempotency without duplicate sandbox execution. An ambiguous started command must stay blocked until its result can be recovered; never rerun it.
 - [ ] Persist redacted receipt artifacts with immutable public IDs and historical signer keys. Existing two published receipts are static repository artifacts, not a general publication pipeline.
 - [ ] Establish a hardened E2B profile: reviewed image digest, bounded dependency fetch, CPU/memory/disk/process pressure tests, no host secrets or mounts, and a security review. Only then admit public untrusted-repository execution.
@@ -47,7 +48,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 
 ## 3. Verifier network and proof delivery — FR-09 through FR-15, FR-20, FR-21
 
-- [ ] Have the owner MetaMask wallet approve the prepared verifier web and agent MCP endpoint records, then verify both on-chain read-backs and record the actual transaction hashes. Both services are operational and owner-address simulations passed; no private key should enter chat or the public deployment. Compute remains unset.
+- [x] Owner MetaMask wallet approved verifier web and agent MCP endpoint records; both Sepolia receipts succeeded, emitted original-resolver text updates, and live read-backs matched. Transaction hashes are in `evidence/ens-endpoint-publication-2026-12-09.json`. Compute remains unset.
 - [x] Deploy a separately keyed, explicitly affiliated verifier **diagnostic** project; production operator-only E2B observation and signature check passed with payment `NOT_APPLICABLE`.
 - [ ] Add live signed job-bound quotes/results and an actual paid input. Bind its live ENS key and endpoint to the tested validator and commit replay claims with the accepting job transition.
 - [ ] Feed the tested semantic comparator with an actual signed second result after key/job validation; use an alternate verifier only under remaining reservation and attempt limit. Label `SAME_OPERATOR` honestly.
@@ -66,7 +67,7 @@ Source of truth: [PRD v1.1](PRD.md). A task is complete only after its acceptanc
 
 - [ ] An unrelated customer with an independently controlled payer account orders a genuine supported job and consents to publishing the needed evidence. Builder-controlled test payments never qualify as customer revenue.
 - [ ] A real verifier or metered input is available at a live, signed and validated endpoint; independently operated service requires a distinct trust boundary, not merely another ENS name.
-- [ ] The operator approves required ENS record writes through the owner wallet. Existing description/context records are live; endpoint updates were deferred and no transaction is claimed.
+- [x] The operator approved the verifier web and agent MCP records through the owner wallet; both actual transactions and resolved values are recorded. Procurement-time key binding and future revocation remain separate gates.
 - [ ] Any production model, artifact storage and Bloxchain credentials must be configured server-side before their corresponding features are enabled.
 
 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` after each implementation slice, and `pnpm test:db` for database changes. Record actual deployment, transaction and acceptance evidence in [docs/evidence.md](docs/evidence.md); then update the requirement matrix. The [architecture](docs/architecture.md) explains why each gate exists.
